@@ -1,0 +1,1490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>EKG Rhythm Quizzes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  button { min-height: 2rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+  :root{
+    --bg:#e9efed;
+    --surface:#ffffff;
+    --surface-2:#f4f7f6;
+    --ink:#15211f;
+    --muted:#5a6b68;
+    --line:#d3dedb;
+    --accent:#0c6b60;
+    --accent-ink:#ffffff;
+    --accent-soft:#dcefeb;
+    --good:#177245;
+    --good-bg:#e2f2e7;
+    --bad:#b3261e;
+    --bad-bg:#fbe7e4;
+    --paper:#fdf4ec;
+    --shadow:0 10px 30px rgba(18,40,38,.10), 0 2px 8px rgba(18,40,38,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --accent-soft:#173a35;
+      --bg:#0c1416;
+      --surface:#162124;
+      --surface-2:#1b292d;
+      --ink:#e9f1ef;
+      --muted:#9db3ae;
+      --line:#2a3b3f;
+      --accent:#2ba793;
+      --accent-ink:#06231e;
+      --good:#5fce8f;
+      --good-bg:#15301f;
+      --bad:#ff9a92;
+      --bad-bg:#3a1b18;
+      --shadow:0 10px 30px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height:1.45;
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 18px 40px}
+
+  /* ---------- top row ---------- */
+  .top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+  .intro{max-width:560px}
+  .intro h1{font-size:clamp(1.45rem,3.4vw,2rem);line-height:1.12;margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+  .intro p{margin:0;color:var(--muted);font-size:.98rem}
+  .scorebox{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{
+    font-family:"IBM Plex Mono", ui-monospace, monospace;
+    font-size:.86rem;font-weight:600;
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:8px 14px;white-space:nowrap;
+  }
+  .pill b{color:var(--accent)}
+  .btn{
+    font:inherit;font-weight:700;cursor:pointer;border-radius:12px;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    padding:10px 18px;min-height:44px;
+    transition:background .15s ease, border-color .15s ease, transform .05s ease;
+  }
+  .btn:hover{border-color:var(--accent)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{filter:brightness(1.07)}
+  .btn:focus-visible, .opt:focus-visible, .setbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+  /* quiz picker */
+  .setbar{
+    display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;
+    margin-bottom:16px;
+  }
+  .setbtn{
+    font:inherit;cursor:pointer;text-align:left;
+    background:var(--surface);color:var(--ink);
+    border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+    padding:14px 16px;min-height:78px;font-weight:800;line-height:1.25;
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  .setbtn span{display:block;font-size:.82rem;font-weight:600;margin-top:4px;color:var(--muted)}
+  .setbtn:hover{border-color:var(--accent)}
+  .setbtn.featured{grid-row:span 2;background:var(--ink);color:var(--bg);font-size:1.18rem}
+  .setbtn.featured span{color:inherit;opacity:.78;font-size:.9rem}
+  .setbtn.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .setbtn.active span{color:inherit;opacity:.88}
+  @media (max-width:760px){
+    .setbar{grid-template-columns:1fr 1fr}
+    .setbtn.featured{grid-column:1 / -1;grid-row:auto}
+  }
+  @media (max-width:420px){ .setbtn{font-size:.92rem;padding:12px;min-height:70px} .setbtn.featured{font-size:1.05rem} }
+
+  /* progress dots */
+  .progress{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+  .dots{display:flex;gap:4px;flex:1}
+  .dot{flex:1;min-width:0;max-width:26px;height:8px;border-radius:99px;background:var(--line)}
+  .dot.now{background:var(--accent)}
+  .dot.right{background:var(--good)}
+  .dot.wrong{background:var(--bad)}
+  .progress .qnum{font-family:"IBM Plex Mono",monospace;font-size:.84rem;color:var(--muted);white-space:nowrap}
+
+  /* five questions */
+  .five{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+  .five li{
+    display:flex;align-items:center;gap:8px;
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:6px 14px 6px 7px;font-size:.9rem;font-weight:600;
+  }
+  .five .n{
+    width:24px;height:24px;border-radius:50%;flex:none;
+    background:var(--accent);color:var(--accent-ink);
+    display:grid;place-items:center;font-size:.8rem;font-weight:800;
+  }
+
+  /* ---------- strip ---------- */
+  .strip-card{
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px;
+  }
+  .strip-card svg{display:block;width:100%;height:auto}
+  .strip-meta{
+    display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;
+    padding:9px 16px;background:var(--surface);border-top:1px solid var(--line);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--muted);
+  }
+
+  /* ---------- quiz grid ---------- */
+  .quiz{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+  @media (max-width:760px){ .quiz{grid-template-columns:1fr} }
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+  .panel h2{margin:0 0 4px;font-size:1.22rem;font-weight:800}
+  .panel .sub{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+
+  .options{display:grid;gap:10px}
+  .opt{
+    font:inherit;text-align:left;cursor:pointer;width:100%;
+    display:flex;align-items:center;gap:12px;
+    background:var(--surface-2);color:var(--ink);
+    border:2px solid var(--line);border-radius:14px;
+    padding:13px 15px;min-height:58px;font-size:1.02rem;font-weight:600;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt .letter{
+    flex:none;width:32px;height:32px;border-radius:9px;
+    background:var(--surface);border:1px solid var(--line);
+    display:grid;place-items:center;
+    font-family:"IBM Plex Mono",monospace;font-size:.9rem;font-weight:600;color:var(--muted);
+  }
+  .opt .mark{margin-left:auto;font-weight:800;font-size:1.15rem;flex:none}
+  .opt:disabled{cursor:default;opacity:.92}
+  .opt.correct{background:var(--good-bg);border-color:var(--good)}
+  .opt.correct .letter{background:var(--good);border-color:var(--good);color:#fff}
+  .opt.correct .mark{color:var(--good)}
+  .opt.incorrect{background:var(--bad-bg);border-color:var(--bad)}
+  .opt.incorrect .letter{background:var(--bad);border-color:var(--bad);color:#fff}
+  .opt.incorrect .mark{color:var(--bad)}
+  .opt.dim{opacity:.55}
+  .keyhint{margin:12px 2px 0;color:var(--muted);font-size:.82rem}
+  @media (hover:none){ .keyhint{display:none} }
+
+  /* feedback */
+  .verdict{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .verdict .badge{
+    flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    font-weight:800;font-size:1.05rem;color:#fff;background:var(--accent);
+  }
+  .verdict.good .badge{background:var(--good)}
+  .verdict.bad .badge{background:var(--bad)}
+  .verdict h2{margin:0}
+  .takeaway{margin:8px 0 14px;font-size:.98rem}
+  .breakdown{margin:0;padding:0;list-style:none;display:grid;gap:0}
+  .breakdown li{
+    display:grid;grid-template-columns:118px 1fr;gap:10px;
+    padding:9px 0;border-top:1px solid var(--line);font-size:.94rem;
+  }
+  @media (max-width:420px){ .breakdown li{grid-template-columns:96px 1fr} }
+  .breakdown .k{font-weight:800;color:var(--accent);font-size:.86rem;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+  .nextrow{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px}
+  .nextrow .btn{flex:1 1 220px;min-height:52px;font-size:1.02rem;border-radius:14px}
+  #feedbackPanel{scroll-margin-top:12px}
+  .waiting{color:var(--muted);font-size:.95rem;margin:0}
+  .waiting b{color:var(--ink)}
+
+  /* results */
+  .results{text-align:left}
+  .results .big{font-size:clamp(2.4rem,7vw,3.6rem);font-weight:800;line-height:1;margin:6px 0}
+  .results .big span{color:var(--muted);font-size:.55em;font-weight:600}
+  .review{list-style:none;margin:16px 0;padding:0;display:grid;gap:8px}
+  .review li{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px 11px;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-weight:600;
+  }
+  .review .rmark{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.85rem;font-weight:800}
+  .review .rmark.r{background:var(--good)}
+  .review .rmark.w{background:var(--bad)}
+  .review .note{margin-left:auto;color:var(--muted);font-size:.85rem;font-weight:500;text-align:right}
+
+  .footnote{margin:20px 2px 0;color:var(--muted);font-size:.85rem;max-width:720px}
+  .copystatus{margin:10px 2px 0;color:var(--muted);font-size:.88rem;min-height:1.2em}
+  .library{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:6px 18px;margin-top:18px;
+  }
+  .library summary{cursor:pointer;font-weight:800;padding:12px 0;min-height:44px}
+  .library h3{margin:14px 0 8px;font-size:.92rem;color:var(--accent)}
+  .library .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none}
+  .library .chips li{
+    background:var(--surface-2);border:1px solid var(--line);border-radius:999px;
+    padding:5px 12px;font-size:.86rem;font-weight:600;
+  }
+  .library .libnote{color:var(--muted);font-size:.88rem;margin:14px 0 12px}
+  [hidden]{display:none !important}
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <div class="top">
+    <div class="intro">
+      <h1 id="introTitle">25 questions. Name every rhythm.</h1>
+      <p id="introText">A mixed challenge drawn from a 31-question library — sinus rhythms, supraventricular traps, blocks, wide-complex and lethal rhythms, plus 12-lead patterns. Pick a focused set, or run the full challenge.</p>
+    </div>
+    <div class="scorebox">
+      <span class="pill" id="scorePill" aria-live="polite">Score <b>0 / 0</b></span>
+      <button class="btn" id="restartBtn" type="button">↻ Restart</button>
+    </div>
+  </div>
+
+  <div class="setbar" role="group" aria-label="Choose a quiz">
+    <button class="setbtn featured active" id="challengeBtn" type="button" data-set="challenge" aria-pressed="true">Full Challenge<span>25 mixed questions, drawn from all 31 in the library — the whole course in one run</span></button>
+    <button class="setbtn" id="foundationBtn" type="button" data-set="foundation" aria-pressed="false">Foundations<span>8 core rhythm strips</span></button>
+    <button class="setbtn" id="supraBtn" type="button" data-set="supra" aria-pressed="false">Supraventricular &amp; P Waves<span>9 strips · shifting Ps, PACs, SVT</span></button>
+    <button class="setbtn" id="advancedBtn" type="button" data-set="advanced" aria-pressed="false">Blocks, Wide &amp; Lethal<span>10 strips · dropped beats to VF</span></button>
+    <button class="setbtn" id="twelveBtn" type="button" data-set="twelve" aria-pressed="false">12-Lead Traps<span>4 ECGs · MI, reversal, artifact</span></button>
+  </div>
+
+  <div id="quizView">
+    <div class="progress">
+      <span class="qnum" id="qNum">Question 1 of 25</span>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+
+    <ol class="five" aria-label="The five questions">
+      <li><span class="n">1</span>Rate</li>
+      <li><span class="n">2</span>Regularity</li>
+      <li><span class="n">3</span>P waves</li>
+      <li><span class="n">4</span>Intervals</li>
+      <li><span class="n">5</span>QRS width</li>
+    </ol>
+
+    <figure class="strip-card" style="margin:0 0 18px">
+      <div id="stripHost" role="img" aria-label="Synthetic EKG rhythm strip, lead II. Use the five questions to identify the rhythm from the choices below."></div>
+      <figcaption class="strip-meta">
+        <span id="metaLeft">Lead II · 5-second strip</span>
+        <span id="metaMiddle">25 mm/s · 10 mm/mV</span>
+        <span id="metaRight">small box = 0.04 s · large box = 0.20 s</span>
+      </figcaption>
+    </figure>
+
+    <div class="quiz">
+      <section class="panel" aria-labelledby="qHeading">
+        <h2 id="qHeading" tabindex="-1">What does this strip show?</h2>
+        <p class="sub" id="qSub">Pick one. You’ll get the five-question breakdown right away.</p>
+        <div class="options" id="options"></div>
+        <p class="keyhint">Keyboard: press 1–4 to answer, N for the next question.</p>
+      </section>
+
+      <section class="panel" id="feedbackPanel" aria-live="polite">
+        <p class="waiting" id="waitingMsg"><b>Before you tap:</b> count the rate off the large boxes, march out the R–R intervals, hunt for a P wave in front of every QRS, check the PR interval, then judge whether the QRS is narrow or wide.</p>
+        <div id="feedback" hidden>
+          <div class="verdict" id="verdict">
+            <span class="badge" id="verdictBadge">✓</span>
+            <h2 id="verdictTitle">Correct</h2>
+          </div>
+          <p class="takeaway" id="takeaway"></p>
+          <ul class="breakdown" id="breakdown"></ul>
+          <div class="nextrow">
+            <button class="btn primary" id="nextBtn" type="button">Next strip →</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel results" id="resultsView" hidden aria-labelledby="resultsHeading">
+    <h2 id="resultsHeading" tabindex="-1">Drill complete</h2>
+    <div class="big" id="finalScore">0 <span>/ 25</span></div>
+    <p class="sub" id="finalMeta" style="font-size:.95rem"></p>
+    <p class="sub" id="finalMsg" style="font-size:1rem"></p>
+    <ul class="review" id="reviewList"></ul>
+    <div class="nextrow" style="max-width:820px">
+      <button class="btn primary" id="againBtn" type="button">↻ Run it again, reshuffled</button>
+      <button class="btn" id="copyBtn" type="button">Copy my results</button>
+      <button class="btn" id="switchBtn" type="button">Start with foundations</button>
+    </div>
+    <p class="copystatus" id="copyStatus" aria-live="polite"></p>
+  </section>
+
+  <details class="library">
+    <summary>What’s in the library — all 31 questions</summary>
+    <div id="libraryList"></div>
+    <p class="libnote">Every run is shuffled, and the Full Challenge draws 25 of the 31, so no two attempts are quite the same.</p>
+  </details>
+
+  <p class="footnote">These strips and 12-leads are synthetic teaching examples drawn in code — simplified, idealized patterns for classroom practice. They are not patient tracings and are not for diagnosis.</p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     Waveform model
+     Strip: 5 seconds, lead II. x: 200 px/s (25 mm/s at 8 px/mm)
+     y: 80 px/mV (10 mm/mV). Baseline y = 180 in a 1000x360 box.
+     Each rhythm is a list of beats; a beat is a sum of gaussians
+     (P, Q, R, S, T), plus an optional baseline function.
+     ============================================================ */
+  var W = 1000, H = 360, BASE = 185, PX_S = 200, PX_MV = 80, DUR = 5;
+
+  function g(t, center, amp, sigma){
+    var d = (t - center) / sigma;
+    return amp * Math.exp(-0.5 * d * d);
+  }
+  // narrow sinus-conducted beat; qrsT = R-peak time
+  function sinusBeat(t, qrsT, pOffset, tOffset){
+    var v = 0;
+    if (pOffset !== null) v += g(t, qrsT - pOffset, 0.15, 0.026);      // P
+    v += g(t, qrsT - 0.022, -0.10, 0.008);                              // Q
+    v += g(t, qrsT,          1.05, 0.011);                              // R
+    v += g(t, qrsT + 0.026, -0.24, 0.010);                              // S
+    v += g(t, qrsT + tOffset, 0.27, 0.046);                             // T
+    return v;
+  }
+  // wide bizarre beat (PVC): tall broad R, discordant inverted T
+  function pvcBeat(t, qrsT){
+    var v = 0;
+    v += g(t, qrsT - 0.05, -0.18, 0.020);
+    v += g(t, qrsT,         1.15, 0.048);
+    v += g(t, qrsT + 0.09, -0.30, 0.035);
+    v += g(t, qrsT + 0.34, -0.38, 0.062);                               // inverted T
+    return v;
+  }
+  // asymmetric gaussian: fast upstroke, slower decay (VT morphology)
+  function ga(t, center, amp, sigL, sigR){
+    var s = t < center ? sigL : sigR, d = (t - center) / s;
+    return amp * Math.exp(-0.5 * d * d);
+  }
+  // monomorphic VT complex: broad peaked deflection, deep discordant trough
+  function vtBeat(t, qrsT){
+    var v = 0;
+    v += g(t, qrsT - 0.055, -0.15, 0.020);
+    v += ga(t, qrsT,         1.08, 0.030, 0.058);
+    v += g(t, qrsT + 0.175, -0.52, 0.048);
+    return v;
+  }
+  function beats(start, rr, count){
+    var a = [], i;
+    for (i = 0; i < count; i++) a.push(start + i * rr);
+    return a;
+  }
+  // P-wave morphologies for wandering pacemaker / MAT / junctional rhythms.
+  function pWave(t, center, type){
+    if (type === "tall") return g(t, center, 0.25, 0.023);
+    if (type === "low") return g(t, center, 0.085, 0.036);
+    if (type === "flat") return g(t, center, 0.045, 0.042);
+    if (type === "inverted") return g(t, center, -0.17, 0.024);
+    if (type === "biphasic"){
+      return g(t, center - 0.020, 0.15, 0.018) + g(t, center + 0.022, -0.13, 0.018);
+    }
+    if (type === "notched"){
+      return g(t, center - 0.026, 0.13, 0.020) + g(t, center + 0.026, 0.12, 0.020);
+    }
+    return g(t, center, 0.17, 0.026); // upright
+  }
+  // Narrow QRS + T without a P wave; blocks and ectopic atrial rhythms add P separately.
+  function narrowBeat(t, qrsT, tOffset, tAmp){
+    var v = 0;
+    v += g(t, qrsT - 0.022, -0.10, 0.008);
+    v += g(t, qrsT,          1.05, 0.011);
+    v += g(t, qrsT + 0.026, -0.24, 0.010);
+    v += g(t, qrsT + (tOffset || 0.33), tAmp == null ? 0.27 : tAmp, 0.046);
+    return v;
+  }
+  // Broad conducted / pre-excited complex with variable height and width.
+  function wideBeat(t, qrsT, amp, sigma, tAmp){
+    var v = 0;
+    v += g(t, qrsT - 0.045, amp * 0.34, sigma * 0.92);       // slurred onset / delta shoulder
+    v += g(t, qrsT + 0.018, amp, sigma);
+    v += g(t, qrsT + 0.105, -0.22, 0.038);
+    v += g(t, qrsT + 0.30, tAmp == null ? -0.24 : tAmp, 0.055); // discordant T
+    return v;
+  }
+  function fibrillatoryBaseline(t){
+    return 0.030*Math.sin(2*Math.PI*7.3*t)
+         + 0.022*Math.sin(2*Math.PI*10.9*t + 1.2)
+         + 0.016*Math.sin(2*Math.PI*5.1*t + 0.4);
+  }
+
+  var RHYTHMS = [
+    {
+      id:"nsr", name:"Normal sinus rhythm",
+      distractors:["sinus-brady","sinus-tachy","first-degree"],
+      trace:function(t){
+        var v = 0.012 * Math.sin(2*Math.PI*0.25*t);
+        beats(0.55, 60/72, 6).forEach(function(b){ v += sinusBeat(t,b,0.17,0.33); });
+        return v;
+      },
+      takeaway:"The reference strip: everything the sinus node should do, at a normal rate. Compare every other strip against this one.",
+      five:{
+        rate:"≈72/min — R–R spans a little over 4 large boxes (300 ÷ 4.2 ≈ 72), inside the normal 60–100 range.",
+        regularity:"Regular — R–R intervals march out evenly across the strip.",
+        p:"An upright P wave stands in front of every QRS, same shape each time — the sinus node is driving.",
+        intervals:"PR interval ≈0.16 s (4 small boxes), constant. Normal is 0.12–0.20 s.",
+        qrs:"Narrow, ≈0.08 s (2 small boxes) — conduction through the ventricles is normal."
+      }
+    },
+    {
+      id:"sinus-brady", name:"Sinus bradycardia",
+      distractors:["nsr","first-degree","afib"],
+      trace:function(t){
+        var v = 0.012 * Math.sin(2*Math.PI*0.22*t);
+        beats(0.62, 60/44, 4).forEach(function(b){ v += sinusBeat(t,b,0.17,0.37); });
+        return v;
+      },
+      takeaway:"Same shape as normal sinus rhythm, just slow. The P waves tell you it’s sinus; the rate tells you it’s bradycardia.",
+      five:{
+        rate:"≈44/min — R–R spans nearly 7 large boxes (300 ÷ 6.8 ≈ 44), below the 60/min cutoff.",
+        regularity:"Regular — the long R–R intervals are all equal.",
+        p:"Upright P before every QRS, one P for each QRS — still a sinus rhythm, not a block.",
+        intervals:"PR ≈0.16 s and constant, so every atrial impulse is getting through on time.",
+        qrs:"Narrow (≈0.08 s) — the problem is rate, not ventricular conduction."
+      }
+    },
+    {
+      id:"sinus-tachy", name:"Sinus tachycardia",
+      distractors:["nsr","aflutter","vtach"],
+      trace:function(t){
+        var v = 0;
+        beats(0.42, 60/128, 10).forEach(function(b){ v += sinusBeat(t,b,0.15,0.25); });
+        return v;
+      },
+      takeaway:"Fast, but organized: a P wave still leads every narrow QRS. Sinus tachycardia is usually the body responding to something — fever, pain, volume loss — so treat the cause.",
+      five:{
+        rate:"≈128/min — R–R is about 2.3 large boxes (300 ÷ 2.3 ≈ 128), above the 100/min cutoff.",
+        regularity:"Regular — R–R intervals are equal, beat after beat.",
+        p:"A P wave precedes every QRS (it rides on the tail of the T wave at this rate, but it’s there and consistent).",
+        intervals:"PR ≈0.14 s, constant — AV conduction is normal, just hurried.",
+        qrs:"Narrow (≈0.08 s) — a supraventricular rhythm, not ventricular tachycardia."
+      }
+    },
+    {
+      id:"afib", name:"Atrial fibrillation",
+      distractors:["aflutter","sinus-tachy","nsr"],
+      trace:function(t){
+        // fibrillatory baseline: overlapping small wavelets, no organized P
+        var v = 0.034*Math.sin(2*Math.PI*7.1*t)
+              + 0.026*Math.sin(2*Math.PI*10.7*t + 1.3)
+              + 0.019*Math.sin(2*Math.PI*5.3*t + 0.5);
+        [0.45,1.05,1.48,2.32,2.92,3.38,4.24,4.78].forEach(function(b){
+          v += sinusBeat(t,b,null,0.32);
+        });
+        return v;
+      },
+      takeaway:"The two giveaways: an irregularly irregular pulse and no P waves at all — the atria are quivering instead of contracting, so impulses reach the AV node at random.",
+      five:{
+        rate:"Ventricular rate averages ≈95/min, but it’s only an average — count QRS complexes over the strip (8 in 5 s ≈ 96/min).",
+        regularity:"Irregularly irregular — no pattern to the R–R intervals at all. This is the signature finding.",
+        p:"No discrete P waves. The baseline shows fine fibrillatory wavelets instead.",
+        intervals:"No PR interval to measure — there’s no organized atrial activity to time from.",
+        qrs:"Narrow (≈0.08 s) — impulses that get through the AV node still conduct normally below it."
+      }
+    },
+    {
+      id:"aflutter", name:"Atrial flutter",
+      distractors:["afib","sinus-tachy","nsr"],
+      trace:function(t){
+        // sawtooth flutter waves at 300/min (period 0.20 s)
+        var ph = (t / 0.20) % 1, v;
+        if (ph < 0.78) v = 0.13 - 0.31 * (ph / 0.78);        // slow descent
+        else v = -0.18 + 0.31 * ((ph - 0.78) / 0.22);        // sharp rise
+        beats(0.75, 0.80, 6).forEach(function(b){ v += sinusBeat(t,b,null,0.30); });
+        return v;
+      },
+      takeaway:"Look between the QRS complexes: a continuous sawtooth with no flat baseline. The atria circle at 300/min and the AV node lets every fourth impulse through here (4:1 conduction).",
+      five:{
+        rate:"Atrial rate 300/min (one flutter wave per large box); ventricular rate ≈75/min with 4:1 conduction.",
+        regularity:"Ventricular rhythm is regular because the conduction ratio is fixed — unlike A-fib’s chaos.",
+        p:"No true P waves — instead, identical sawtooth flutter waves march through the whole strip, best seen in lead II.",
+        intervals:"No PR interval — flutter waves bear a fixed relationship to the QRS but aren’t P waves.",
+        qrs:"Narrow (≈0.08 s) — conduction below the AV node is normal."
+      }
+    },
+    {
+      id:"first-degree", name:"First-degree AV block",
+      distractors:["nsr","sinus-brady","afib"],
+      trace:function(t){
+        var v = 0.012 * Math.sin(2*Math.PI*0.24*t);
+        beats(0.68, 60/64, 5).forEach(function(b){ v += sinusBeat(t,b,0.30,0.34); });
+        return v;
+      },
+      takeaway:"Nothing is dropped — every P wave is conducted, it just takes too long to get through the AV node. The long, fixed PR interval is the entire diagnosis.",
+      five:{
+        rate:"≈64/min — normal rate; rate isn’t the problem here.",
+        regularity:"Regular — R–R intervals are equal.",
+        p:"Upright P before every QRS, and every P is followed by a QRS. No dropped beats.",
+        intervals:"PR interval ≈0.28 s (7 small boxes), constant — beyond the 0.20 s upper limit. That’s the block.",
+        qrs:"Narrow (≈0.08 s) — the delay is at the AV node, not in the ventricles."
+      }
+    },
+    {
+      id:"pvc", name:"Sinus rhythm with PVCs",
+      distractors:["vtach","afib","nsr"],
+      trace:function(t){
+        var v = 0.012 * Math.sin(2*Math.PI*0.25*t);
+        [0.50,1.38,3.14,4.02].forEach(function(b){ v += sinusBeat(t,b,0.17,0.33); });
+        [1.98,4.62].forEach(function(b){ v += pvcBeat(t,b); });
+        return v;
+      },
+      takeaway:"Mostly a normal sinus strip, interrupted twice by early, wide, bizarre beats with no P wave in front — premature ventricular contractions, each followed by a compensatory pause.",
+      five:{
+        rate:"Underlying sinus rate ≈68/min between the ectopic beats.",
+        regularity:"Mostly regular, but broken by two early beats, each followed by a pause before the next sinus beat.",
+        p:"P waves precede the normal narrow beats. The wide beats have no P wave in front of them — they don’t come from the atria.",
+        intervals:"PR ≈0.16 s on the sinus beats; no PR to measure on the PVCs.",
+        qrs:"Sinus QRS narrow (≈0.08 s); the PVCs are wide (>0.12 s), bizarrely shaped, with T waves pointing opposite the QRS — the ventricle depolarized cell-to-cell instead of via the fast conduction system."
+      }
+    },
+    {
+      id:"vtach", name:"Ventricular tachycardia",
+      distractors:["sinus-tachy","pvc","aflutter"],
+      trace:function(t){
+        var v = 0;
+        beats(0.36, 60/172, 14).forEach(function(b){ v += vtBeat(t,b); });
+        return v;
+      },
+      takeaway:"Fast, regular, and wide — treat as VT until proven otherwise. The ventricles have taken over at ~172/min with no help from the atria.",
+      five:{
+        rate:"≈172/min — R–R is about 1.7 large boxes (300 ÷ 1.7 ≈ 172).",
+        regularity:"Regular — the wide complexes march out evenly, unlike A-fib.",
+        p:"No P waves driving the rhythm; the atria are not in charge here.",
+        intervals:"No PR interval — there’s no atrial-to-ventricular conduction sequence to measure.",
+        qrs:"Wide (>0.12 s) and monomorphic — every complex the same broad shape, because the impulse starts in the ventricle and spreads slowly, cell to cell."
+      }
+    }
+  ];
+  RHYTHMS.forEach(function(r){ r.set = "foundation"; r.kind = "strip"; });
+
+  /* ============================================================
+     Harder set: supraventricular rhythms, P-wave abnormalities,
+     dropped beats, MI patterns, lead reversal and artifact.
+     ============================================================ */
+  RHYTHMS.push(
+    {
+      id:"wandering-pacemaker", set:"supra", kind:"strip",
+      name:"Wandering atrial pacemaker",
+      distractors:["mat","afib","sinus-arrhythmia"],
+      trace:function(t){
+        var times=[0.52,1.32,2.18,3.02,3.92,4.72],
+            types=["tall","biphasic","inverted","low","upright","notched"],
+            pr=[0.16,0.20,0.13,0.22,0.17,0.19],
+            v=0.010*Math.sin(2*Math.PI*0.24*t);
+        times.forEach(function(b,i){
+          v += pWave(t,b-pr[i],types[i]) + narrowBeat(t,b,0.34,0.27);
+        });
+        return v;
+      },
+      takeaway:"The pacemaker site is wandering among the sinus node, atria and AV junction. Rate is the divider: under 100/min is wandering pacemaker; the same shifting P waves over 100/min become MAT.",
+      five:{
+        rate:"≈71/min — slow enough to exclude multifocal atrial tachycardia.",
+        regularity:"Slightly irregular — R–R intervals vary as the pacemaker site shifts.",
+        p:"At least three P-wave shapes: tall, biphasic, inverted, low and notched. That is the giveaway.",
+        intervals:"PR interval varies with each pacemaker site, roughly 0.13–0.22 s.",
+        qrs:"Narrow and unchanged — every impulse still uses the normal ventricular conduction system."
+      }
+    },
+    {
+      id:"mat", set:"supra", kind:"strip",
+      name:"Multifocal atrial tachycardia",
+      distractors:["wandering-pacemaker","afib","sinus-tachy"],
+      trace:function(t){
+        var times=[0.48,1.02,1.48,2.10,2.55,3.18,3.66,4.28,4.76],
+            types=["tall","biphasic","inverted","low","upright","biphasic","tall","inverted","notched"],
+            pr=[0.15,0.20,0.13,0.18,0.16,0.21,0.14,0.17,0.19],
+            v=0;
+        times.forEach(function(b,i){
+          v += pWave(t,b-pr[i],types[i]) + narrowBeat(t,b,0.27,0.24);
+        });
+        return v;
+      },
+      takeaway:"MAT is wandering pacemaker at tachycardic speed: irregular, over 100/min, with at least three P-wave morphologies. Think hypoxia, COPD exacerbation and electrolyte disturbance — treat the driver.",
+      five:{
+        rate:"≈113/min on average — above the 100/min threshold that separates MAT from wandering pacemaker.",
+        regularity:"Irregular — R–R intervals vary without a repeating pattern.",
+        p:"A discrete P wave precedes every QRS, but there are at least three shapes: tall, biphasic, inverted, low and notched. Unlike A-fib, the P waves are really there.",
+        intervals:"PR interval changes beat to beat because different atrial foci are firing.",
+        qrs:"Narrow — this is a supraventricular rhythm with normal ventricular conduction."
+      }
+    },
+    {
+      id:"avnrt", set:"supra", kind:"strip",
+      name:"SVT — likely typical AVNRT",
+      distractors:["sinus-tachy","aflutter-2to1","atrial-tach"],
+      trace:function(t){
+        var v=0;
+        beats(0.34,60/188,15).forEach(function(b){
+          v += narrowBeat(t,b,0.21,0.20) + g(t,b+0.062,-0.09,0.012);
+        });
+        return v;
+      },
+      takeaway:"A regular narrow-complex tachycardia near 190/min with no visible P wave most often is typical AVNRT. The strip alone cannot prove the circuit, so “SVT, likely AVNRT” is the honest label.",
+      five:{
+        rate:"≈188/min — much faster than ordinary sinus tachycardia and right in the AVNRT range.",
+        regularity:"Metronome-regular — reentry circuits do not wander like sinus rhythm.",
+        p:"No P wave before the QRS. In typical AVNRT the atria and ventricles activate almost simultaneously, so the retrograde P is buried in or just after the QRS.",
+        intervals:"No measurable PR interval because there is no preceding P wave.",
+        qrs:"Narrow — the impulse reaches the ventricles through the His–Purkinje system."
+      }
+    },
+    {
+      id:"aflutter-2to1", set:"supra", kind:"strip",
+      name:"Atrial flutter with 2:1 conduction",
+      distractors:["sinus-tachy","avnrt","afib"],
+      trace:function(t){
+        var ph=(t/0.20)%1, v;
+        if (ph<0.78) v=0.13-0.31*(ph/0.78);
+        else v=-0.18+0.31*((ph-0.78)/0.22);
+        beats(0.45,0.40,12).forEach(function(b){ v += narrowBeat(t,b,0.24,0.22); });
+        return v;
+      },
+      takeaway:"A regular narrow-complex tachycardia at almost exactly 150/min is atrial flutter with 2:1 conduction until proven otherwise. One flutter wave is visible; the other hides in the QRS/T.",
+      five:{
+        rate:"Ventricular rate 150/min; atrial flutter rate 300/min — exactly two flutter waves for every QRS.",
+        regularity:"Regular because the 2:1 conduction ratio is fixed.",
+        p:"No true P waves and no flat baseline: a continuous sawtooth marches through the strip.",
+        intervals:"No PR interval — flutter waves are not P waves, even when one lands before a QRS.",
+        qrs:"Narrow — conduction below the AV node is normal."
+      }
+    },
+    {
+      id:"junctional", set:"supra", kind:"strip",
+      name:"Junctional escape rhythm",
+      distractors:["sinus-brady","complete-heart-block","wandering-pacemaker"],
+      trace:function(t){
+        var v=0.010*Math.sin(2*Math.PI*0.22*t);
+        [0.58,1.88,3.18,4.48].forEach(function(b){
+          v += pWave(t,b-0.09,"inverted") + narrowBeat(t,b,0.36,0.27);
+        });
+        return v;
+      },
+      takeaway:"The AV junction has taken over as the escape pacemaker and is activating the atria backward. Look for the inverted P wave hugging the front of each QRS.",
+      five:{
+        rate:"≈46/min — the classic intrinsic rate of a junctional escape rhythm.",
+        regularity:"Regular — a single escape focus is driving steadily.",
+        p:"Inverted P wave immediately before every QRS: atrial activation is retrograde, from junction upward.",
+        intervals:"PR interval is short, about 0.08 s, because the impulse starts near the AV node rather than in the sinus node.",
+        qrs:"Narrow — ventricular conduction below the junction is intact."
+      }
+    },
+    {
+      id:"p-pulmonale", set:"supra", kind:"strip",
+      name:"Sinus rhythm with P pulmonale",
+      distractors:["p-mitrale","mat","nsr"],
+      trace:function(t){
+        var v=0.010*Math.sin(2*Math.PI*0.25*t);
+        beats(0.55,60/76,6).forEach(function(b){
+          v += g(t,b-0.17,0.36,0.021) + narrowBeat(t,b,0.33,0.27);
+        });
+        return v;
+      },
+      takeaway:"Tall, narrow, peaked P waves in lead II suggest right atrial enlargement or pressure overload — P pulmonale. It is a clue to look for pulmonary hypertension, COPD or right-heart strain, not a stand-alone diagnosis.",
+      five:{
+        rate:"≈76/min — normal sinus rate.",
+        regularity:"Regular — the sinus node is driving steadily.",
+        p:"Every P wave is the same tall, narrow spike, about 3.6 mm high in lead II. Over 2.5 mm is abnormal.",
+        intervals:"PR interval ≈0.16 s and constant — AV conduction is normal.",
+        qrs:"Narrow — the abnormality is atrial, not ventricular conduction."
+      }
+    },
+    {
+      id:"mobitz-1", set:"advanced", kind:"strip",
+      name:"Second-degree AV block, Mobitz I (Wenckebach)",
+      distractors:["mobitz-2","first-degree","complete-heart-block"],
+      trace:function(t){
+        var v=0.010*Math.sin(2*Math.PI*0.24*t);
+        [0.25,1.00,1.75,2.50,3.25,4.00,4.75].forEach(function(p){
+          v += pWave(t,p,"upright");
+        });
+        [0.41,1.27,2.11,3.41,4.27].forEach(function(b){
+          v += narrowBeat(t,b,0.33,0.27);
+        });
+        return v;
+      },
+      takeaway:"Wenckebach is a warning that lengthens: PR stretches beat by beat until one P wave is not conducted, then the cycle resets. The block is usually at the AV node.",
+      five:{
+        rate:"Atrial rate 80/min; ventricular rate averages about 60/min because of the dropped beats.",
+        regularity:"Patterned irregularity — grouped beating with a pause after each dropped QRS.",
+        p:"P waves march regularly through the strip. One P wave in each group has no QRS after it.",
+        intervals:"PR lengthens progressively — about 0.16, then 0.27, then 0.36 s — before the dropped beat.",
+        qrs:"Narrow — typical for block at the AV node rather than below it."
+      }
+    },
+    {
+      id:"mobitz-2", set:"advanced", kind:"strip",
+      name:"Second-degree AV block, Mobitz II",
+      distractors:["mobitz-1","complete-heart-block","first-degree"],
+      trace:function(t){
+        var v=0.010*Math.sin(2*Math.PI*0.24*t);
+        [0.25,0.93,1.61,2.29,2.97,3.65,4.33].forEach(function(p){
+          v += pWave(t,p,"upright");
+        });
+        [0.43,1.11,1.79,3.15,3.83,4.51].forEach(function(b){
+          v += wideBeat(t,b,0.95,0.034,-0.18);
+        });
+        return v;
+      },
+      takeaway:"Mobitz II drops a QRS without warning — no PR lengthening first. It usually sits below the AV node in the His–Purkinje system and can progress suddenly to complete block, so it needs urgent pacing evaluation.",
+      five:{
+        rate:"Atrial rate about 88/min; ventricular rate averages about 72/min with sudden pauses.",
+        regularity:"Mostly regular, then an unexpected dropped QRS breaks the rhythm.",
+        p:"P waves are regular and identical. One P wave is simply not conducted.",
+        intervals:"PR interval stays constant on conducted beats — that absence of lengthening separates Mobitz II from Wenckebach.",
+        qrs:"Wide — a clue that disease is in the bundle branches / His–Purkinje system, below the AV node."
+      }
+    },
+    {
+      id:"complete-heart-block", set:"advanced", kind:"strip",
+      name:"Third-degree (complete) AV block",
+      distractors:["mobitz-2","junctional","sinus-brady"],
+      trace:function(t){
+        var v=0.010*Math.sin(2*Math.PI*0.23*t);
+        [0.18,0.95,1.72,2.49,3.26,4.03,4.80].forEach(function(p){
+          v += pWave(t,p,"upright");
+        });
+        [0.62,2.05,3.48,4.91].forEach(function(b){
+          v += narrowBeat(t,b,0.36,0.27);
+        });
+        return v;
+      },
+      takeaway:"Atria and ventricles are electrically divorced: P waves march at their own rate, QRS complexes escape at theirs, and none of the atrial impulses conduct.",
+      five:{
+        rate:"Atrial rate about 78/min; ventricular escape rate about 42/min. Two rates, one strip.",
+        regularity:"P–P intervals are regular and R–R intervals are regular — but independent of each other.",
+        p:"More P waves than QRS complexes. P waves march through QRS and T waves without disturbing them.",
+        intervals:"No consistent PR interval. Apparent PR changes randomly because there is no AV conduction at all.",
+        qrs:"Narrow here, suggesting a junctional escape rhythm; a wide escape would point lower and be less reliable."
+      }
+    },
+    {
+      id:"preexcited-afib", set:"advanced", kind:"strip",
+      name:"Pre-excited atrial fibrillation",
+      distractors:["afib","vtach","afib-aberrancy"],
+      trace:function(t){
+        var times=[0.20,0.51,0.74,1.22,1.49,1.88,2.10,2.62,2.91,3.27,3.51,3.97,4.25,4.63],
+            amps=[0.92,1.10,0.78,1.16,0.84,1.04,0.76,1.13,0.88,1.07,0.80,1.15,0.86,1.00],
+            sigmas=[0.040,0.050,0.033,0.055,0.036,0.046,0.031,0.053,0.038,0.048,0.034,0.054,0.037,0.044],
+            v=fibrillatoryBaseline(t);
+        times.forEach(function(b,i){ v += wideBeat(t,b,amps[i],sigmas[i],-0.15); });
+        return v;
+      },
+      takeaway:"This is A-fib conducting down an accessory pathway in WPW: irregular, very fast, and wide with changing QRS shapes. AV-nodal blockers can be dangerous here — this needs urgent expert help, and cardioversion if unstable.",
+      five:{
+        rate:"Average ventricular rate about 168/min, with a shortest R–R interval near 0.22 s — an instantaneous rate over 250/min.",
+        regularity:"Irregularly irregular, like A-fib — not the metronome regularity of monomorphic VT.",
+        p:"No discrete P waves; the baseline fibrillates between complexes.",
+        intervals:"No PR interval. Impulses are bypassing the AV node through an accessory pathway.",
+        qrs:"Wide, and the width and shape change beat to beat as fusion between accessory-pathway and AV-nodal conduction varies. Fixed aberrancy would look the same each time."
+      }
+    },
+    {
+      id:"inferior-stemi", set:"twelve", kind:"twelve", pattern:"inferior-stemi",
+      name:"Inferior STEMI",
+      distractors:["anterior-stemi","pericarditis","posterior-mi"],
+      takeaway:"ST elevation in the contiguous inferior leads with reciprocal depression in I and aVL is an occlusion MI pattern until proven otherwise — activate the reperfusion pathway and check right-sided and posterior leads.",
+      clue:"Elevation is confined to II, III and aVF, is greatest in III, and is mirrored by reciprocal ST depression in I/aVL. Pericarditis would be diffuse, not territorial.",
+      five:{
+        rate:"About 75/min — sinus rate; the emergency is the ST segment, not the rate.",
+        regularity:"Regular — each lead shows the same steady cadence.",
+        p:"Upright in I, II and aVF and inverted in aVR, as expected for sinus rhythm with correctly placed limb leads.",
+        intervals:"PR and QRS durations are normal; the abnormal interval is the elevated ST segment in II, III and aVF.",
+        qrs:"Narrow, with early Q-wave formation inferiorly and reciprocal ST depression in I and aVL."
+      }
+    },
+    {
+      id:"posterior-mi", set:"twelve", kind:"twelve", pattern:"posterior-mi",
+      name:"Posterior MI (occlusion pattern)",
+      distractors:["anterior-stemi","lvh-strain","pericarditis"],
+      takeaway:"Posterior occlusion hides in plain sight: the precordial leads show the mirror image of ST elevation. Horizontal ST depression with a tall broad R and upright T in V1–V3 should prompt posterior leads V7–V9 and urgent reperfusion thinking.",
+      clue:"V1–V3 show horizontal ST depression, a tall broad R wave and an upright T — the reciprocal view of posterior ST elevation, not simple anterior ischemia.",
+      five:{
+        rate:"About 75/min — a normal rate can still hide an occlusion MI.",
+        regularity:"Regular sinus rhythm across all twelve leads.",
+        p:"Normal P-wave polarity: upright in II, inverted in aVR.",
+        intervals:"PR interval normal. The key interval finding is horizontal ST depression maximal in V1–V3.",
+        qrs:"Narrow, but V2–V3 have an abnormally tall, broad R wave with R/S ratio over 1 — the mirror of a posterior Q wave."
+      }
+    },
+    {
+      id:"lead-reversal", set:"twelve", kind:"twelve", pattern:"lead-reversal",
+      name:"Right-arm / left-arm lead reversal",
+      distractors:["dextrocardia","artifact","lateral-mi"],
+      takeaway:"When lead I is inverted and aVR looks upright, suspect the arm electrodes before you diagnose dextrocardia. The normal precordial R-wave progression proves the heart is in the usual place — repeat the ECG with correct placement.",
+      clue:"P, QRS and T are all inverted in lead I and upright in aVR, yet V1–V6 show normal R-wave progression. Dextrocardia would reverse the chest leads too.",
+      five:{
+        rate:"About 75/min — the underlying rhythm is ordinary sinus rhythm.",
+        regularity:"Regular in every lead; only the limb-lead polarity is wrong.",
+        p:"P wave inverted in lead I and upright in aVR — impossible for normal sinus rhythm with correct electrodes.",
+        intervals:"PR, QRS and QT intervals are normal; swapping arm leads changes polarity, not timing.",
+        qrs:"Predominantly negative in I, positive in aVR, with normal precordial R-wave progression from V1 to V6."
+      }
+    },
+    {
+      id:"artifact", set:"twelve", kind:"twelve", pattern:"artifact",
+      name:"Muscle artifact in lead I",
+      distractors:["afib","vtach","lead-reversal"],
+      takeaway:"Treat the patient, not the noise. Lead I is full of muscle artifact, but the simultaneous leads show a calm, regular sinus rhythm marching straight through it.",
+      clue:"The chaos lives in one lead only. Clean simultaneous leads show regular narrow QRS complexes with P waves, so the “arrhythmia” is electrode / muscle noise.",
+      five:{
+        rate:"Underlying rate about 75/min in the clean leads.",
+        regularity:"QRS complexes are regular and march through the noisy lead at the same cadence as the clean leads.",
+        p:"P waves are visible before every QRS in the clean leads; they are buried in noise in lead I.",
+        intervals:"PR and QRS intervals are normal where they can be measured.",
+        qrs:"Narrow and identical in the clean leads — nothing here is ventricular tachycardia or A-fib."
+      }
+    }
+  );
+
+  /* ============================================================
+     Library expansion: sinus arrhythmia through VF, so the
+     Full Challenge can draw 25 from 31 questions.
+     ============================================================ */
+  RHYTHMS.push(
+    {
+      id:"sinus-arrhythmia", set:"supra", kind:"strip",
+      name:"Sinus arrhythmia",
+      distractors:["nsr","wandering-pacemaker","afib"],
+      trace:function(t){
+        var v=0.010*Math.sin(2*Math.PI*0.25*t);
+        [0.50,1.38,2.14,2.82,3.62,4.50].forEach(function(b){
+          v += sinusBeat(t,b,0.17,0.33);
+        });
+        return v;
+      },
+      takeaway:"The sinus node is still driving — the rate just breathes. It speeds up with inspiration and slows with expiration, a normal vagal finding, especially in the young and athletic.",
+      five:{
+        rate:"Varies from about 68 to 88/min, averaging near 75/min.",
+        regularity:"Phasically irregular — R–R intervals gradually shorten, then gradually lengthen. No sudden jumps.",
+        p:"An identical upright P wave before every QRS. Same shape every time separates this from wandering pacemaker.",
+        intervals:"PR interval constant at about 0.16 s — AV conduction never changes, only the sinus rate does.",
+        qrs:"Narrow and identical throughout."
+      }
+    },
+    {
+      id:"pac", set:"supra", kind:"strip",
+      name:"Sinus rhythm with a PAC",
+      distractors:["pvc","wandering-pacemaker","mat"],
+      trace:function(t){
+        var v=0.010*Math.sin(2*Math.PI*0.25*t);
+        [0.50,1.38,2.94,3.82,4.70].forEach(function(b){
+          v += sinusBeat(t,b,0.17,0.33);
+        });
+        v += pWave(t,1.90,"biphasic") + narrowBeat(t,2.04,0.30,0.25);
+        return v;
+      },
+      takeaway:"An irritable atrial focus fires early and resets the sinus node, so the pause after it is shorter than a full compensatory pause. The early P wave hides in — and deforms — the T wave before it.",
+      five:{
+        rate:"Underlying sinus rate about 68/min, interrupted by one early beat.",
+        regularity:"Mostly regular, with a single premature beat and a non-compensatory pause after it.",
+        p:"The early beat has an abnormal, biphasic P wave riding on the tail of the previous T wave — compare that T wave with its neighbors.",
+        intervals:"PR interval on the PAC is short, about 0.13 s; sinus beats keep a constant 0.16 s.",
+        qrs:"Narrow, including the early beat — it came from the atria and used the normal conduction system, unlike a wide PVC."
+      }
+    },
+    {
+      id:"atrial-tach", set:"supra", kind:"strip",
+      name:"Focal atrial tachycardia",
+      distractors:["avnrt","aflutter-2to1","sinus-tachy"],
+      trace:function(t){
+        var v=0;
+        beats(0.42,60/158,12).forEach(function(b){
+          v += pWave(t,b-0.19,"biphasic") + narrowBeat(t,b,0.24,0.22);
+        });
+        return v;
+      },
+      takeaway:"One atrial focus has taken over at 158/min. The abnormal P wave with a flat baseline after it is the tell — no sawtooth like flutter, no buried P like AVNRT, and not the normal upright P of sinus tachycardia.",
+      five:{
+        rate:"About 158/min — in the range where sinus tachycardia, flutter and SVT all compete, so the P wave decides.",
+        regularity:"Regular — a single ectopic focus firing steadily.",
+        p:"A visible but abnormal biphasic P wave before every QRS, with an isoelectric baseline between beats.",
+        intervals:"PR interval about 0.18 s and constant; the long RP segment is what lets you see the P wave at all.",
+        qrs:"Narrow — supraventricular conduction below the AV node is normal."
+      }
+    },
+    {
+      id:"wpw", set:"advanced", kind:"strip",
+      name:"Sinus rhythm with WPW pre-excitation",
+      distractors:["bbb","preexcited-afib","nsr"],
+      trace:function(t){
+        var v=0.010*Math.sin(2*Math.PI*0.25*t);
+        beats(0.55,60/72,6).forEach(function(b){
+          v += pWave(t,b-0.16,"upright") + wideBeat(t,b,0.98,0.042,-0.20);
+        });
+        return v;
+      },
+      takeaway:"An accessory pathway bypasses the AV node delay, so the ventricles start depolarizing early — short PR, slurred delta wave, wide QRS. That is the WPW pattern; it becomes a syndrome when it causes tachycardia, and it is why pre-excited A-fib is so dangerous.",
+      five:{
+        rate:"About 72/min — normal sinus rate; the abnormality is the route, not the speed.",
+        regularity:"Regular, beat after identical beat.",
+        p:"Normal upright P wave before every QRS — the impulse starts in the sinus node as usual.",
+        intervals:"PR interval is short, about 0.10 s, because the accessory pathway skips the AV node pause.",
+        qrs:"Wide, about 0.13 s, with a slurred upstroke — the delta wave — as early cell-to-cell activation merges with normal conduction."
+      }
+    },
+    {
+      id:"bbb", set:"advanced", kind:"strip",
+      name:"Sinus rhythm with bundle branch block",
+      distractors:["wpw","pvc","idioventricular"],
+      trace:function(t){
+        var v=0.010*Math.sin(2*Math.PI*0.25*t);
+        beats(0.55,60/70,6).forEach(function(b){
+          v += pWave(t,b-0.17,"upright")
+             + g(t,b-0.028,0.38,0.016)
+             + g(t,b-0.002,-0.18,0.014)
+             + g(t,b+0.028,0.92,0.020)
+             + g(t,b+0.070,-0.28,0.020)
+             + g(t,b+0.34,-0.22,0.055);
+        });
+        return v;
+      },
+      takeaway:"The atria and AV node are fine — one bundle branch is blocked, so that ventricle depolarizes late, cell to cell. Lead II can tell you the QRS is wide and notched; calling it right versus left bundle branch block takes V1 and V6.",
+      five:{
+        rate:"About 70/min — normal sinus rate.",
+        regularity:"Regular — every beat conducts the same slow way.",
+        p:"Normal upright P wave before every QRS.",
+        intervals:"PR interval normal at about 0.16 s, which separates bundle branch block from WPW, where the PR is short.",
+        qrs:"Wide, about 0.13 s, and notched with two R peaks; the T wave points opposite the main QRS deflection."
+      }
+    },
+    {
+      id:"torsades", set:"advanced", kind:"strip",
+      name:"Torsades de pointes",
+      distractors:["vtach","vfib","preexcited-afib"],
+      trace:function(t){
+        var amps=[0.35,0.75,1.05,0.85,0.35,-0.35,-0.85,-1.05,-0.80,-0.30,0.35,0.85,1.05,0.70,0.25,-0.30],
+            v=0;
+        amps.forEach(function(amp,i){
+          var b=0.28+i*0.30;
+          v += g(t,b,amp,0.045) + g(t,b+0.10,-amp*0.35,0.040);
+        });
+        return v;
+      },
+      takeaway:"Polymorphic VT that twists around the baseline — the classic rhythm of a prolonged QT interval. Think magnesium, stop QT-prolonging drugs, correct potassium, and defibrillate if it is unstable or pulseless.",
+      five:{
+        rate:"About 200/min — fast enough that individual intervals barely matter.",
+        regularity:"The QRS amplitude waxes and wanes in a spindle pattern, flipping polarity every 5–10 beats.",
+        p:"No P waves — this is a ventricular rhythm.",
+        intervals:"No PR interval to measure. The interval that caused this, the QT, is measured on the rhythm before or after the episode.",
+        qrs:"Wide and polymorphic — the shape and axis change continuously, unlike the identical complexes of monomorphic VT."
+      }
+    },
+    {
+      id:"vfib", set:"advanced", kind:"strip",
+      name:"Ventricular fibrillation",
+      distractors:["torsades","vtach","asystole"],
+      trace:function(t){
+        var env=0.78+0.22*Math.sin(2*Math.PI*0.7*t);
+        return env*(0.34*Math.sin(2*Math.PI*4.6*t+0.8*Math.sin(2*Math.PI*0.9*t))
+                  + 0.22*Math.sin(2*Math.PI*6.7*t+1.3)
+                  + 0.13*Math.sin(2*Math.PI*9.1*t+0.4));
+      },
+      takeaway:"No organized electrical activity, no contraction, no pulse. This is a shockable arrest rhythm: CPR and defibrillation, with only the briefest check that the patient — not just the monitor — is truly pulseless.",
+      five:{
+        rate:"No rate can be measured — there are no beats to count.",
+        regularity:"Completely chaotic, with no repeating pattern.",
+        p:"No P waves; the atria are not driving anything.",
+        intervals:"No PR, QRS or QT intervals exist to measure.",
+        qrs:"No identifiable QRS complexes — just irregular fibrillatory waves of varying amplitude, which separates VF from the flat line of asystole."
+      }
+    },
+    {
+      id:"paced", set:"advanced", kind:"strip",
+      name:"Ventricular paced rhythm",
+      distractors:["bbb","idioventricular","wpw"],
+      trace:function(t){
+        var v=0.010*Math.sin(2*Math.PI*0.25*t);
+        beats(0.35,0.80,6).forEach(function(b){
+          v += g(t,b-0.07,1.35,0.0035) + wideBeat(t,b,1.00,0.050,-0.26);
+        });
+        return v;
+      },
+      takeaway:"The thin vertical spike before every wide QRS is the pacemaker firing. Check capture: every spike should be followed by a wide QRS and a discordant T wave, exactly as here.",
+      five:{
+        rate:"75/min, set by the pacemaker — perfectly regular by design.",
+        regularity:"Metronome-regular, with a fixed spike-to-QRS relationship.",
+        p:"No P wave drives these beats; the pacing spike does.",
+        intervals:"No PR interval. The spike sits a fixed distance in front of each QRS.",
+        qrs:"Wide with a discordant T wave, because the impulse starts in the right ventricle and spreads cell to cell — the same reason a PVC is wide."
+      }
+    },
+    {
+      id:"idioventricular", set:"advanced", kind:"strip",
+      name:"Idioventricular rhythm",
+      distractors:["junctional","complete-heart-block","sinus-brady"],
+      trace:function(t){
+        var v=0.010*Math.sin(2*Math.PI*0.22*t);
+        [0.70,2.37,4.04].forEach(function(b){ v += pvcBeat(t,b); });
+        return v;
+      },
+      takeaway:"A ventricular escape rhythm: the higher pacemakers have failed or are blocked, so the ventricles plod along at their intrinsic rate. Slow, wide and regular — and often a sign the patient needs pacing support, not just observation.",
+      five:{
+        rate:"About 36/min — the intrinsic rate of a ventricular focus, slower than a junctional escape.",
+        regularity:"Regular — one ventricular focus firing steadily.",
+        p:"No P waves in front of the QRS complexes.",
+        intervals:"No PR interval; there is no atrial-to-ventricular conduction sequence.",
+        qrs:"Wide and bizarre with discordant T waves, because depolarization spreads cell to cell through the ventricles."
+      }
+    }
+  );
+
+  // Plausible choices that are not themselves questions in any set.
+  var EXTRA_CHOICES = [
+    { id:"asystole", name:"Asystole" },
+    { id:"p-mitrale", name:"Sinus rhythm with P mitrale" },
+    { id:"afib-aberrancy", name:"Atrial fibrillation with aberrancy" },
+    { id:"anterior-stemi", name:"Anterior STEMI" },
+    { id:"pericarditis", name:"Acute pericarditis" },
+    { id:"lvh-strain", name:"LVH with strain pattern" },
+    { id:"dextrocardia", name:"Dextrocardia" },
+    { id:"lateral-mi", name:"Lateral MI" }
+  ];
+
+  var byId = {};
+  RHYTHMS.concat(EXTRA_CHOICES).forEach(function(r){ byId[r.id] = r; });
+
+  /* ---------- strip rendering ---------- */
+  function stripSVG(rhythm){
+    var pts = [], i, t, x, y;
+    for (i = 0; i <= DUR * 500; i++){
+      t = i / 500;
+      x = (t * PX_S).toFixed(1);
+      y = (BASE - rhythm.trace(t) * PX_MV).toFixed(1);
+      pts.push(x + "," + y);
+    }
+    var ticks = "";
+    for (i = 0; i <= DUR; i++){
+      var tx = i * PX_S;
+      ticks += '<line x1="'+tx+'" y1="0" x2="'+tx+'" y2="14" stroke="#b3261e" stroke-width="2.5"/>';
+    }
+    return '' +
+    '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+        '<pattern id="small" width="8" height="8" patternUnits="userSpaceOnUse">' +
+          '<path d="M8 0H0V8" fill="none" stroke="#f3c6bd" stroke-width="0.7"/>' +
+        '</pattern>' +
+        '<pattern id="large" width="40" height="40" patternUnits="userSpaceOnUse">' +
+          '<rect width="40" height="40" fill="url(#small)"/>' +
+          '<path d="M40 0H0V40" fill="none" stroke="#e58d7f" stroke-width="1.3"/>' +
+        '</pattern>' +
+      '</defs>' +
+      '<rect width="'+W+'" height="'+H+'" fill="#fdf4ec"/>' +
+      '<rect width="'+W+'" height="'+H+'" fill="url(#large)"/>' +
+      ticks +
+      '<text x="14" y="34" font-family="IBM Plex Mono, monospace" font-size="19" font-weight="600" fill="#8a4a3d">II</text>' +
+      '<text x="'+(W-14)+'" y="34" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="16" fill="#8a4a3d">25 mm/s · 10 mm/mV</text>' +
+      '<polyline points="'+pts.join(" ")+'" fill="none" stroke="#17202b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '</svg>';
+  }
+
+  /* ---------- 12-lead rendering ---------- */
+  var LEAD_ORDER = ["I","II","III","aVR","aVL","aVF","V1","V2","V3","V4","V5","V6"];
+  var NORMAL_LEADS = {
+    I:  { p:0.12, q:-0.05, r:0.75, s:-0.12, st:0, t:0.25 },
+    II: { p:0.16, q:-0.06, r:1.00, s:-0.15, st:0, t:0.32 },
+    III:{ p:0.10, q:-0.04, r:0.55, s:-0.10, st:0, t:0.20 },
+    aVR:{ p:-0.12,q:0.04,  r:0.18, s:-0.68, st:0, t:-0.25 },
+    aVL:{ p:0.08, q:-0.03, r:0.45, s:-0.08, st:0, t:0.15 },
+    aVF:{ p:0.13, q:-0.05, r:0.80, s:-0.12, st:0, t:0.27 },
+    V1: { p:0.07, p2:-0.07,q:-0.02,r:0.25, s:-0.75, st:0, t:0.12 },
+    V2: { p:0.08, q:-0.02, r:0.45, s:-0.95, st:0, t:0.35 },
+    V3: { p:0.09, q:-0.03, r:0.75, s:-0.65, st:0, t:0.38 },
+    V4: { p:0.10, q:-0.05, r:1.15, s:-0.35, st:0, t:0.40 },
+    V5: { p:0.11, q:-0.05, r:1.05, s:-0.22, st:0, t:0.35 },
+    V6: { p:0.11, q:-0.04, r:0.90, s:-0.15, st:0, t:0.30 }
+  };
+  function twelveLeadParams(pattern){
+    var leads = {}, lead;
+    LEAD_ORDER.forEach(function(name){
+      leads[name] = {};
+      for (lead in NORMAL_LEADS[name]) leads[name][lead] = NORMAL_LEADS[name][lead];
+    });
+    function set(name, props){
+      for (var k in props) leads[name][k] = props[k];
+    }
+    if (pattern === "inferior-stemi"){
+      set("I",   { st:-0.16, t:0.04 });
+      set("II",  { q:-0.12, st:0.25, t:0.46 });
+      set("III", { q:-0.20, st:0.38, t:0.58 });
+      set("aVL", { st:-0.22, t:-0.08 });
+      set("aVF", { q:-0.16, st:0.30, t:0.50 });
+      set("V1",  { st:-0.06 });
+      set("V2",  { st:-0.10, t:0.28 });
+      set("V3",  { st:-0.06 });
+      set("V5",  { st:0.04 });
+      set("V6",  { st:0.03 });
+    } else if (pattern === "posterior-mi"){
+      set("V1", { r:0.55, s:-0.35, st:-0.16, t:0.34 });
+      set("V2", { r:1.02, s:-0.16, st:-0.24, t:0.46 });
+      set("V3", { r:1.12, s:-0.22, st:-0.20, t:0.44 });
+      set("V4", { st:-0.06, t:0.38 });
+    } else if (pattern === "lead-reversal"){
+      // RA/LA swap: I inverts, II<->III, aVR<->aVL, aVF and chest leads unchanged.
+      set("I",   { p:-0.12, q:0.06, r:0.12, s:-0.78, st:-0.04, t:-0.26 });
+      set("II",  { p:0.10, q:-0.04, r:0.55, s:-0.10, t:0.20 });
+      set("III", { p:0.16, q:-0.06, r:1.00, s:-0.15, t:0.32 });
+      set("aVR", { p:0.08, q:-0.03, r:0.45, s:-0.08, t:0.15 });
+      set("aVL", { p:-0.12, q:0.04, r:0.18, s:-0.68, t:-0.25 });
+    }
+    return leads;
+  }
+  function leadValue(t, p, pattern, lead){
+    var v = 0;
+    [0.45,1.25,2.05,2.85].forEach(function(b){
+      v += g(t, b - 0.17, p.p, 0.026);
+      if (p.p2) v += g(t, b - 0.125, p.p2, 0.020);
+      v += g(t, b - 0.022, p.q, 0.008);
+      v += g(t, b, p.r, 0.011);
+      v += g(t, b + 0.026, p.s, 0.010);
+      v += g(t, b + 0.20, p.st, 0.105);   // ST segment shift
+      v += g(t, b + 0.36, p.t, 0.050);
+    });
+    if (pattern === "artifact" && lead === "I"){
+      v += 0.13*Math.sin(2*Math.PI*13.7*t)
+         + 0.10*Math.sin(2*Math.PI*21.3*t + 1.7)
+         + 0.07*Math.sin(2*Math.PI*31.7*t + 0.4)
+         + 0.08*Math.sin(2*Math.PI*1.3*t);
+    }
+    return v;
+  }
+  function twelveLeadSVG(pattern){
+    var leads = twelveLeadParams(pattern);
+    var pairs = [["I","V1"],["II","V2"],["III","V3"],["aVR","V4"],["aVL","V5"],["aVF","V6"]];
+    var panelW = 500, panelH = 150, out = "";
+    pairs.forEach(function(pair, row){
+      pair.forEach(function(lead, col){
+        var x0 = col * panelW, y0 = row * panelH, pts = [], i, t;
+        for (i = 0; i <= 892; i++){
+          t = i * 0.004;
+          pts.push((x0 + t * 140).toFixed(1) + "," + (y0 + 88 - leadValue(t, leads[lead], pattern, lead) * 56).toFixed(1));
+        }
+        out += '<rect x="'+x0+'" y="'+y0+'" width="'+panelW+'" height="'+panelH+'" fill="#fdf4ec"/>' +
+               '<rect x="'+x0+'" y="'+y0+'" width="'+panelW+'" height="'+panelH+'" fill="url(#large12)"/>' +
+               '<rect x="'+x0+'" y="'+y0+'" width="'+panelW+'" height="'+panelH+'" fill="none" stroke="#d8b7aa" stroke-width="1.5"/>' +
+               '<text x="'+(x0+16)+'" y="'+(y0+32)+'" font-family="IBM Plex Mono, monospace" font-size="24" font-weight="600" fill="#8a4a3d">'+lead+'</text>' +
+               '<polyline points="'+pts.join(" ")+'" fill="none" stroke="#17202b" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>';
+      });
+    });
+    return '<svg viewBox="0 0 1000 900" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+        '<pattern id="small12" width="5.6" height="5.6" patternUnits="userSpaceOnUse">' +
+          '<path d="M5.6 0H0V5.6" fill="none" stroke="#f3c6bd" stroke-width="0.45"/>' +
+        '</pattern>' +
+        '<pattern id="large12" width="28" height="28" patternUnits="userSpaceOnUse">' +
+          '<rect width="28" height="28" fill="url(#small12)"/>' +
+          '<path d="M28 0H0V28" fill="none" stroke="#e58d7f" stroke-width="0.9"/>' +
+        '</pattern>' +
+      '</defs>' + out + '</svg>';
+  }
+
+  /* ---------- quiz state ---------- */
+  var order = [], idx = 0, score = 0, answered = 0, locked = false;
+  var results = []; // {rhythm, correct, picked}
+  var currentSet = "challenge";
+  var startTime = 0, elapsedMs = 0;
+  var SET_INFO = {
+    challenge: {
+      label: "Full Challenge",
+      title: "25 questions. Name every rhythm.",
+      intro: "A mixed challenge drawn from a 31-question library — sinus rhythms, supraventricular traps, blocks, wide-complex and lethal rhythms, plus 12-lead patterns. Pick a focused set, or run the full challenge.",
+      resultsTitle: "Full Challenge complete"
+    },
+    foundation: {
+      label: "Foundations",
+      title: "Read the strip, name the rhythm",
+      intro: "Eight core rhythm strips, one at a time. Run the same five questions on every strip before you answer — that habit is the whole skill.",
+      resultsTitle: "Foundations complete"
+    },
+    supra: {
+      label: "Supraventricular & P Waves",
+      title: "Supraventricular & P-wave traps",
+      intro: "Nine strips where the P wave is the diagnosis: wandering pacemaker, MAT, PACs, focal atrial tachycardia, AVNRT, 2:1 flutter and friends.",
+      resultsTitle: "Supraventricular set complete"
+    },
+    advanced: {
+      label: "Blocks, Wide & Lethal",
+      title: "Blocks, wide complexes & lethal rhythms",
+      intro: "Ten strips: dropped beats, complete heart block, pre-excitation, bundle branch block, paced and ventricular rhythms — through torsades and VF.",
+      resultsTitle: "Blocks, wide & lethal complete"
+    },
+    twelve: {
+      label: "12-Lead Traps",
+      title: "12-lead traps",
+      intro: "Four full ECGs: inferior and posterior occlusion patterns, reversed arm leads, and artifact pretending to be an arrhythmia.",
+      resultsTitle: "12-lead traps complete"
+    }
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var stripHost=$("stripHost"), optionsEl=$("options"), qNum=$("qNum"),
+      dotsEl=$("dots"), scorePill=$("scorePill"), feedback=$("feedback"),
+      waiting=$("waitingMsg"), verdict=$("verdict"), verdictBadge=$("verdictBadge"),
+      verdictTitle=$("verdictTitle"), takeawayEl=$("takeaway"),
+      breakdownEl=$("breakdown"), nextBtn=$("nextBtn");
+
+  function shuffle(a){
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1)), tmp = a[i];
+      a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function renderSetChrome(){
+    $("introTitle").textContent = SET_INFO[currentSet].title;
+    $("introText").textContent = SET_INFO[currentSet].intro;
+    Object.keys(SET_INFO).forEach(function(setName){
+      var btn = $(setName + "Btn"), active = setName === currentSet;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  function renderScore(){
+    scorePill.innerHTML = "Score <b>" + score + " / " + answered + "</b>";
+  }
+  function renderDots(){
+    dotsEl.innerHTML = "";
+    order.forEach(function(r, i){
+      var d = document.createElement("span");
+      d.className = "dot" + (i < results.length ? (results[i].correct ? " right" : " wrong")
+                    : i === idx ? " now" : "");
+      dotsEl.appendChild(d);
+    });
+  }
+
+  function showQuestion(focusHeading){
+    var rhythm = order[idx];
+    locked = false;
+    qNum.textContent = "Question " + (idx + 1) + " of " + order.length;
+    if (rhythm.kind === "twelve"){
+      stripHost.innerHTML = twelveLeadSVG(rhythm.pattern);
+      stripHost.setAttribute("aria-label", "Synthetic 12-lead EKG. Compare the limb and precordial leads, then identify the pattern from the choices below.");
+      $("metaLeft").textContent = "12-lead ECG";
+      $("metaRight").textContent = "compare contiguous leads";
+      $("qHeading").textContent = "What does this 12-lead show?";
+      $("qSub").textContent = "Check the territory, the reciprocal leads, and whether lead placement or artifact explains it better.";
+      waiting.innerHTML = "<b>Before you tap:</b> rate and regularity, P/QRS/T polarity, ST segments lead by lead, R-wave progression — then ask whether reversed leads or noise explain the picture.";
+    } else {
+      stripHost.innerHTML = stripSVG(rhythm);
+      stripHost.setAttribute("aria-label", "Synthetic EKG rhythm strip, lead II. Use the five questions to identify the rhythm from the choices below.");
+      $("metaLeft").textContent = "Lead II · 5-second strip";
+      $("metaRight").textContent = "small box = 0.04 s · large box = 0.20 s";
+      $("qHeading").textContent = "What does this strip show?";
+      $("qSub").textContent = "Pick one. You’ll get the five-question breakdown right away.";
+      waiting.innerHTML = "<b>Before you tap:</b> count the rate off the large boxes, march out the R–R intervals, hunt for a P wave in front of every QRS, check the PR interval, then judge whether the QRS is narrow or wide.";
+    }
+    $("metaMiddle").textContent = "25 mm/s · 10 mm/mV";
+    feedback.hidden = true;
+    waiting.hidden = false;
+    renderDots(); renderScore();
+
+    var choices = shuffle([rhythm].concat(rhythm.distractors.map(function(id){ return byId[id]; })));
+    optionsEl.innerHTML = "";
+    choices.forEach(function(choice, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt";
+      b.dataset.id = choice.id;
+      b.innerHTML = '<span class="letter">' + "ABCD"[i] + '</span><span>' + choice.name + '</span><span class="mark" aria-hidden="true"></span>';
+      b.addEventListener("click", function(){ answer(choice, b); });
+      optionsEl.appendChild(b);
+    });
+    if (focusHeading) $("qHeading").focus({ preventScroll:false });
+  }
+
+  var FIVE_LABELS = [
+    ["rate","1 · Rate"],
+    ["regularity","2 · Regularity"],
+    ["p","3 · P waves"],
+    ["intervals","4 · Intervals"],
+    ["qrs","5 · QRS width"]
+  ];
+
+  function answer(choice, btn){
+    if (locked) return;
+    locked = true;
+    var rhythm = order[idx];
+    var correct = choice.id === rhythm.id;
+    answered++;
+    if (correct) score++;
+    results.push({ rhythm:rhythm, correct:correct, picked:choice });
+
+    Array.prototype.forEach.call(optionsEl.children, function(b){
+      b.disabled = true;
+      var mark = b.querySelector(".mark");
+      if (b.dataset.id === rhythm.id){ b.classList.add("correct"); mark.textContent = "✓"; }
+      else if (b === btn){ b.classList.add("incorrect"); mark.textContent = "✕"; }
+      else b.classList.add("dim");
+    });
+
+    verdict.className = "verdict " + (correct ? "good" : "bad");
+    verdictBadge.textContent = correct ? "✓" : "✕";
+    verdictTitle.textContent = correct
+      ? "Correct — " + rhythm.name
+      : "Not quite — it’s " + rhythm.name;
+    takeawayEl.textContent = rhythm.takeaway;
+    breakdownEl.innerHTML = FIVE_LABELS.map(function(pair){
+      return '<li><span class="k">' + pair[1] + '</span><span>' + rhythm.five[pair[0]] + '</span></li>';
+    }).join("") + (rhythm.clue
+      ? '<li><span class="k">Giveaway</span><span>' + rhythm.clue + '</span></li>'
+      : "");
+    nextBtn.textContent = idx === order.length - 1 ? "See results →" : "Next question →";
+    waiting.hidden = true;
+    feedback.hidden = false;
+    renderDots(); renderScore();
+    nextBtn.focus({ preventScroll:true });
+    // On phones the feedback sits below the options — bring it into view.
+    if (window.innerWidth <= 760){
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      $("feedbackPanel").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block:"start" });
+    }
+  }
+
+  function formatTime(ms){
+    var total = Math.round(ms / 1000), m = Math.floor(total / 60), sec = total % 60;
+    return m + ":" + (sec < 10 ? "0" : "") + sec;
+  }
+
+  function showResults(){
+    elapsedMs = Date.now() - startTime;
+    $("quizView").hidden = true;
+    var rv = $("resultsView");
+    rv.hidden = false;
+    $("resultsHeading").textContent = SET_INFO[currentSet].resultsTitle;
+    $("finalScore").innerHTML = score + ' <span>/ ' + order.length + '</span>';
+    $("finalMeta").textContent = SET_INFO[currentSet].label + " · Time " + formatTime(elapsedMs);
+    $("copyStatus").textContent = "";
+    var ratio = order.length ? score / order.length : 0, msg;
+    if (score === order.length){
+      msg = currentSet === "challenge"
+        ? "Perfect run on the full challenge. Now say the five answers out loud, in order, before you look at the choices — that is the version that transfers to a real monitor."
+        : "Perfect run. The Full Challenge mixes all 31 questions together — that is the real test.";
+    } else if (ratio >= 0.75){
+      msg = "Strong reading. Re-run the set and slow down on the misses below — name which of the five questions, or which lead comparison, would have caught each one.";
+    } else if (ratio >= 0.5){
+      msg = "Getting there. The fix is almost never memorizing more patterns — it’s asking all five questions, in order, before the choices pull you toward a familiar shape.";
+    } else {
+      msg = "Good reps. Go again and force the routine: rate, regularity, P waves, intervals, QRS width — out loud, every question, before answering.";
+    }
+    $("finalMsg").textContent = msg;
+    $("againBtn").textContent = "↻ Run it again, reshuffled";
+    $("switchBtn").textContent = currentSet === "challenge"
+      ? "Start with foundations"
+      : "Take the full 25-question challenge";
+    $("reviewList").innerHTML = results.map(function(r){
+      return '<li><span class="rmark ' + (r.correct ? "r" : "w") + '">' + (r.correct ? "✓" : "✕") + '</span>' +
+             '<span>' + r.rhythm.name + '</span>' +
+             (r.correct ? "" : '<span class="note">you picked ' + r.picked.name + '</span>') +
+             '</li>';
+    }).join("");
+    renderScore();
+    $("resultsHeading").focus({ preventScroll:false });
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+
+  function restart(setName){
+    if (setName) currentSet = setName;
+    var pool = currentSet === "challenge"
+      ? RHYTHMS.slice()
+      : RHYTHMS.filter(function(r){ return r.set === currentSet; });
+    order = shuffle(pool);
+    if (currentSet === "challenge") order = order.slice(0, 25);
+    idx = 0; score = 0; answered = 0; results = [];
+    startTime = Date.now(); elapsedMs = 0;
+    $("resultsView").hidden = true;
+    $("quizView").hidden = false;
+    renderSetChrome();
+    showQuestion(false);
+  }
+
+  function renderLibrary(){
+    var groups = [
+      ["foundation", "Foundations"],
+      ["supra", "Supraventricular & P waves"],
+      ["advanced", "Blocks, wide & lethal"],
+      ["twelve", "12-lead traps"]
+    ];
+    $("libraryList").innerHTML = groups.map(function(pair){
+      var names = RHYTHMS.filter(function(r){ return r.set === pair[0]; })
+        .map(function(r){ return "<li>" + r.name + "</li>"; }).join("");
+      return "<h3>" + pair[1] + "</h3><ul class=\"chips\">" + names + "</ul>";
+    }).join("");
+  }
+
+  nextBtn.addEventListener("click", function(){
+    if (idx === order.length - 1) showResults();
+    else { idx++; showQuestion(true); window.scrollTo({ top:0, behavior:"smooth" }); }
+  });
+  $("restartBtn").addEventListener("click", function(){ restart(); });
+  Array.prototype.forEach.call(document.querySelectorAll(".setbtn"), function(btn){
+    btn.addEventListener("click", function(){
+      restart(btn.dataset.set);
+      window.scrollTo({ top:0, behavior:"smooth" });
+    });
+  });
+  $("againBtn").addEventListener("click", function(){
+    restart(currentSet);
+    window.scrollTo({ top:0, behavior:"smooth" });
+  });
+  $("switchBtn").addEventListener("click", function(){
+    restart(currentSet === "challenge" ? "foundation" : "challenge");
+    window.scrollTo({ top:0, behavior:"smooth" });
+  });
+  $("copyBtn").addEventListener("click", function(){
+    var misses = results.filter(function(r){ return !r.correct; });
+    var lines = [
+      "EKG Rhythm Drill — " + SET_INFO[currentSet].label,
+      "Score: " + score + " / " + order.length + " · Time: " + formatTime(elapsedMs)
+    ];
+    if (misses.length){
+      lines.push("Missed:");
+      misses.forEach(function(r){
+        lines.push("- " + r.rhythm.name + " (picked " + r.picked.name + ")");
+      });
+    } else {
+      lines.push("No misses.");
+    }
+    var text = lines.join("\n"), status = $("copyStatus");
+    function done(){ status.textContent = "Results copied — paste them wherever your instructor wants them."; }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) { status.textContent = text; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  });
+
+  document.addEventListener("keydown", function(e){
+    if ($("quizView").hidden) return;
+    if (!locked && ["1","2","3","4"].indexOf(e.key) !== -1){
+      var b = optionsEl.children[Number(e.key) - 1];
+      if (b) b.click();
+    } else if (locked && (e.key === "n" || e.key === "N")){
+      nextBtn.click();
+    }
+  });
+
+  renderLibrary();
+  restart();
+})();
+</script>
+</body>
+</html>
