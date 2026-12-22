@@ -294,6 +294,16 @@
           </div>
           <p class="takeaway" id="takeaway"></p>
           <ul class="breakdown" id="breakdown"></ul>
+
+          <div id="tutorBox" style="margin-top:16px;border-top:1px solid rgba(128,128,128,.35);padding-top:14px">
+            <h3 style="margin:0 0 6px;font-size:1rem">Ask the tutor</h3>
+            <p style="margin:0 0 10px;font-size:.9rem;opacity:.85">Not sure why? Ask about this rhythm.</p>
+            <div id="tutorLog" aria-live="polite" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px"></div>
+            <div style="display:flex;gap:8px">
+              <input id="tutorInput" type="text" maxlength="500" placeholder="e.g. Why is the rate 150?" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(128,128,128,.5);font-size:1rem;background:transparent;color:inherit">
+              <button class="btn primary" id="tutorAsk" type="button">Ask</button>
+            </div>
+          </div>
           <div class="nextrow">
             <button class="btn primary" id="nextBtn" type="button">Next strip →</button>
           </div>
@@ -1484,6 +1494,43 @@
 
   renderLibrary();
   restart();
+})();
+</script>
+
+<script>
+(function(){
+  var log = document.getElementById("tutorLog");
+  var input = document.getElementById("tutorInput");
+  var askBtn = document.getElementById("tutorAsk");
+  if (!log || !input || !askBtn) return;
+  function addMsg(text, mine){
+    var d = document.createElement("div");
+    d.textContent = text;
+    d.style.cssText = "padding:10px 12px;border-radius:12px;font-size:.95rem;line-height:1.45;max-width:92%;white-space:pre-wrap;" +
+      (mine ? "align-self:flex-end;background:rgba(59,130,246,.18)" : "align-self:flex-start;background:rgba(128,128,128,.16)");
+    log.appendChild(d);
+    return d;
+  }
+  function ask(){
+    var q = input.value.trim();
+    if (!q) return;
+    input.value = "";
+    addMsg(q, true);
+    var pending = addMsg("Thinking…", false);
+    askBtn.disabled = true;
+    var title = (document.getElementById("verdictTitle") || {}).textContent || "";
+    var rhythm = title.replace(/^(Correct|Not quite)\s*—\s*(it’s\s*)?/, "").trim();
+    fetch("https://ekg-tutor-api.vercel.app/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q, rhythm: rhythm })
+    }).then(function(r){ return r.json(); })
+      .then(function(data){ pending.textContent = data.answer || data.error || "No answer — try again."; })
+      .catch(function(){ pending.textContent = "Could not reach the tutor. Check your connection and try again."; })
+      .then(function(){ askBtn.disabled = false; input.focus(); });
+  }
+  askBtn.addEventListener("click", ask);
+  input.addEventListener("keydown", function(e){ if (e.key === "Enter") ask(); e.stopPropagation(); });
 })();
 </script>
 </body>
