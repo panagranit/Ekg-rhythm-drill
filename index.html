@@ -187,6 +187,8 @@
   .verdict.bad .badge{background:var(--bad)}
   .verdict h2{margin:0}
   .takeaway{margin:8px 0 14px;font-size:.98rem}
+  .variantnote{margin:-2px 0 8px;color:var(--muted);font-size:.86rem;font-weight:600}
+  .review .variant{color:var(--muted);font-size:.85rem;font-weight:500}
   .breakdown{margin:0;padding:0;list-style:none;display:grid;gap:0}
   .breakdown li{
     display:grid;grid-template-columns:118px 1fr;gap:10px;
@@ -237,8 +239,8 @@
 
   <div class="top">
     <div class="intro">
-      <h1 id="introTitle">25 questions. Name every rhythm.</h1>
-      <p id="introText">A mixed challenge drawn from a 31-question library — sinus rhythms, supraventricular traps, blocks, wide-complex and lethal rhythms, plus 12-lead patterns. Pick a focused set, or run the full challenge.</p>
+      <h1 id="introTitle">30 questions. Name every rhythm.</h1>
+      <p id="introText">Three different examples of every rhythm — 31 rhythms, 93 strips and 12-leads in the library. The Full Challenge draws 30 rhythms and one example of each at random, so no two runs match. Pick a focused set, or run the full challenge.</p>
     </div>
     <div class="scorebox">
       <span class="pill" id="scorePill" aria-live="polite">Score <b>0 / 0</b></span>
@@ -247,11 +249,11 @@
   </div>
 
   <div class="setbar" role="group" aria-label="Choose a quiz">
-    <button class="setbtn featured active" id="challengeBtn" type="button" data-set="challenge" aria-pressed="true">Full Challenge<span>25 mixed questions, drawn from all 31 in the library — the whole course in one run</span></button>
-    <button class="setbtn" id="foundationBtn" type="button" data-set="foundation" aria-pressed="false">Foundations<span>8 core rhythm strips</span></button>
-    <button class="setbtn" id="supraBtn" type="button" data-set="supra" aria-pressed="false">Supraventricular &amp; P Waves<span>9 strips · shifting Ps, PACs, SVT</span></button>
-    <button class="setbtn" id="advancedBtn" type="button" data-set="advanced" aria-pressed="false">Blocks, Wide &amp; Lethal<span>10 strips · dropped beats to VF</span></button>
-    <button class="setbtn" id="twelveBtn" type="button" data-set="twelve" aria-pressed="false">12-Lead Traps<span>4 ECGs · MI, reversal, artifact</span></button>
+    <button class="setbtn featured active" id="challengeBtn" type="button" data-set="challenge" aria-pressed="true">Full Challenge<span>30 questions · 30 of 31 rhythms, one of 3 examples each, drawn at random</span></button>
+    <button class="setbtn" id="foundationBtn" type="button" data-set="foundation" aria-pressed="false">Foundations<span>24 strips · 3 examples of 8 core rhythms</span></button>
+    <button class="setbtn" id="supraBtn" type="button" data-set="supra" aria-pressed="false">Supraventricular &amp; P Waves<span>27 strips · 3 examples of 9 rhythms</span></button>
+    <button class="setbtn" id="advancedBtn" type="button" data-set="advanced" aria-pressed="false">Blocks, Wide &amp; Lethal<span>30 strips · 3 examples of 10 rhythms</span></button>
+    <button class="setbtn" id="twelveBtn" type="button" data-set="twelve" aria-pressed="false">12-Lead Traps<span>12 ECGs · 3 examples of 4 patterns</span></button>
   </div>
 
   <div id="quizView">
@@ -292,9 +294,10 @@
             <span class="badge" id="verdictBadge">✓</span>
             <h2 id="verdictTitle">Correct</h2>
           </div>
+          <p class="variantnote" id="variantNote" hidden></p>
           <p class="takeaway" id="takeaway"></p>
           <ul class="breakdown" id="breakdown"></ul>
-
+          
           <div id="tutorBox" style="margin-top:16px;border-top:1px solid rgba(128,128,128,.35);padding-top:14px">
             <h3 style="margin:0 0 6px;font-size:1rem">Ask the tutor</h3>
             <p style="margin:0 0 10px;font-size:.9rem;opacity:.85">Not sure why? Ask about this rhythm.</p>
@@ -304,7 +307,7 @@
               <button class="btn primary" id="tutorAsk" type="button">Ask</button>
             </div>
           </div>
-          <div class="nextrow">
+<div class="nextrow">
             <button class="btn primary" id="nextBtn" type="button">Next strip →</button>
           </div>
         </div>
@@ -327,9 +330,9 @@
   </section>
 
   <details class="library">
-    <summary>What’s in the library — all 31 questions</summary>
+    <summary>What’s in the library — 93 examples, 3 of every rhythm</summary>
     <div id="libraryList"></div>
-    <p class="libnote">Every run is shuffled, and the Full Challenge draws 25 of the 31, so no two attempts are quite the same.</p>
+    <p class="libnote">No database sits behind this quiz: the 93 examples live in a JavaScript list inside this page, and each strip is drawn in code when it appears. Focused sets shuffle all 3 examples of every rhythm in the set; the Full Challenge picks 30 of the 31 rhythms and one of its 3 examples at random — more possible runs than a class could ever repeat, so students learn the pattern, not the picture.</p>
   </details>
 
   <p class="footnote">These strips and 12-leads are synthetic teaching examples drawn in code — simplified, idealized patterns for classroom practice. They are not patient tracings and are not for diagnosis.</p>
@@ -841,7 +844,7 @@
     },
     {
       id:"artifact", set:"twelve", kind:"twelve", pattern:"artifact",
-      name:"Muscle artifact in lead I",
+      name:"Muscle artifact in one lead",
       distractors:["afib","vtach","lead-reversal"],
       takeaway:"Treat the patient, not the noise. Lead I is full of muscle artifact, but the simultaneous leads show a calm, regular sinus rhythm marching straight through it.",
       clue:"The chaos lives in one lead only. Clean simultaneous leads show regular narrow QRS complexes with P waves, so the “arrhythmia” is electrode / muscle noise.",
@@ -1047,6 +1050,870 @@
     }
   );
 
+  /* ============================================================
+     Three examples of every rhythm (31 rhythms x 3 = 93).
+     Variant 1 is the original strip defined above; variants 2
+     and 3 change the rate, morphology, conduction pattern or
+     lead pattern — not just the phase — and carry their own
+     five-question breakdown so the numbers always match the
+     strip on screen. There is no database behind this: the
+     examples live in this list and are drawn in code.
+     ============================================================ */
+  function F(rate, regularity, p, intervals, qrs){
+    return { rate:rate, regularity:regularity, p:p, intervals:intervals, qrs:qrs };
+  }
+  function beatAmp(t, b, rAmp, tAmp, tOff){
+    return g(t, b - 0.022, -0.10, 0.008)
+         + g(t, b, rAmp, 0.011)
+         + g(t, b + 0.026, -0.24 * (rAmp / 1.05), 0.010)
+         + g(t, b + (tOff || 0.33), tAmp == null ? 0.27 : tAmp, 0.046);
+  }
+  function sinusTrace(rate, o){
+    o = o || {};
+    return function(t){
+      var v = (o.baseAmp == null ? 0.010 : o.baseAmp) * Math.sin(2*Math.PI*0.25*t + (o.phase || 0));
+      var start = o.start == null ? 0.55 : o.start;
+      for (var b = start; b < 4.95; b += 60 / rate){
+        v += g(t, b - (o.pr || 0.17), o.pAmp == null ? 0.15 : o.pAmp, o.pSigma || 0.026)
+           + beatAmp(t, b, o.rAmp || 1.05, o.tAmp, o.tOff);
+      }
+      return v;
+    };
+  }
+  function timesTrace(times, beatFn, baseFn){
+    return function(t){
+      var v = baseFn ? baseFn(t) : 0.010 * Math.sin(2*Math.PI*0.24*t);
+      times.forEach(function(b, i){ v += beatFn(t, b, i); });
+      return v;
+    };
+  }
+  function regularTrace(rate, beatFn, start){
+    var times = [];
+    for (var b = start == null ? 0.5 : start; b < 4.95; b += 60 / rate) times.push(b);
+    return timesTrace(times, beatFn, null);
+  }
+  function flutterBase(t, period, amp, phase){
+    var ph = ((t + (phase || 0)) / period) % 1;
+    if (ph < 0) ph += 1;
+    var a = amp || 0.31;
+    if (ph < 0.78) return a * 0.42 - a * (ph / 0.78);
+    return -a * 0.58 + a * ((ph - 0.78) / 0.22);
+  }
+  function flutterTrace(period, times, amp, phase, tAmp){
+    return function(t){
+      var v = flutterBase(t, period, amp, phase);
+      times.forEach(function(b){ v += beatAmp(t, b, 1.05, tAmp == null ? 0.24 : tAmp, 0.28); });
+      return v;
+    };
+  }
+  function afibTrace(times, amp, f1, f2){
+    return function(t){
+      var v = amp * Math.sin(2*Math.PI*f1*t)
+            + amp * 0.72 * Math.sin(2*Math.PI*f2*t + 1.3)
+            + amp * 0.5 * Math.sin(2*Math.PI*5.3*t + 0.5);
+      times.forEach(function(b, i){
+        v += beatAmp(t, b, 0.92 + 0.08 * ((i * 37) % 3), 0.25, 0.31);
+      });
+      return v;
+    };
+  }
+  function negWide(t, b, amp, sigma, tAmp){
+    return g(t, b - 0.04, 0.16, 0.025)
+         + g(t, b + 0.02, -(amp || 0.95), sigma || 0.045)
+         + g(t, b + 0.32, tAmp == null ? 0.34 : tAmp, 0.060);
+  }
+  function shiftingTrace(times, types, prs, tOff){
+    return timesTrace(times, function(t, b, i){
+      return pWave(t, b - prs[i], types[i]) + beatAmp(t, b, 1.05, 0.25, tOff || 0.32);
+    }, null);
+  }
+  function wpwBeat(t, b, delta, sigma){
+    return g(t, b - 0.055, delta, 0.030)
+         + g(t, b + 0.015, 0.98, sigma)
+         + g(t, b + 0.10, -0.20, 0.036)
+         + g(t, b + 0.31, -0.20, 0.055);
+  }
+  function bbbBeat(t, b, scale, width){
+    return g(t, b - 0.030 * width, 0.38 * scale, 0.016 * width)
+         + g(t, b - 0.002, -0.18 * scale, 0.014 * width)
+         + g(t, b + 0.030 * width, 0.92 * scale, 0.020 * width)
+         + g(t, b + 0.075 * width, -0.28 * scale, 0.020 * width)
+         + g(t, b + 0.35, -0.22, 0.055);
+  }
+
+  var VARIANTS = {
+    "nsr": [
+      { label:"72/min · classic" },
+      { label:"64/min · prominent P and T waves",
+        trace:sinusTrace(64, { pr:0.14, pAmp:0.20, rAmp:1.15, tAmp:0.34, tOff:0.35, start:0.58 }),
+        takeaway:"Still normal sinus rhythm — the P and T waves are simply taller here. Amplitude varies between people; the sequence and intervals are what make it normal.",
+        five:F("≈64/min — R–R is about 4.7 large boxes, inside the 60–100 range.",
+               "Regular — R–R intervals march out evenly.",
+               "A tall but identical upright P wave before every QRS.",
+               "PR interval ≈0.14 s, constant and normal.",
+               "Narrow (≈0.08 s) with a tall R wave — voltage alone is not a rhythm diagnosis.") },
+      { label:"88/min · upper-normal rate, longer PR",
+        trace:sinusTrace(88, { pr:0.19, pAmp:0.13, rAmp:0.92, tAmp:0.23, tOff:0.30, start:0.48 }),
+        takeaway:"Near the top of the normal rate range with a PR interval near its upper limit — and still normal sinus rhythm. Thresholds matter: under 100/min and PR under 0.20 s.",
+        five:F("≈88/min — fast-normal, but below the 100/min tachycardia cutoff.",
+               "Regular — equal R–R intervals throughout.",
+               "Upright P before every QRS, same shape each time.",
+               "PR interval ≈0.19 s — long-normal, still under the 0.20 s limit for first-degree block.",
+               "Narrow (≈0.08 s) — ventricular conduction is normal.") }
+    ],
+    "sinus-brady": [
+      { label:"44/min · classic" },
+      { label:"52/min · mild, athletic pattern",
+        trace:sinusTrace(52, { pr:0.18, pAmp:0.17, rAmp:1.12, tAmp:0.32, tOff:0.36, start:0.60 }),
+        takeaway:"Mild sinus bradycardia with tall complexes — the classic athletic heart picture. Slow is only a problem when it causes symptoms.",
+        five:F("≈52/min — R–R spans about 5.8 large boxes, below the 60/min cutoff.",
+               "Regular — the long R–R intervals are equal.",
+               "Upright P before every QRS, one-to-one — sinus node still driving.",
+               "PR interval ≈0.18 s and constant; nothing is blocked.",
+               "Narrow (≈0.08 s) — only the rate is abnormal.") },
+      { label:"38/min · marked bradycardia",
+        trace:sinusTrace(38, { pr:0.18, pAmp:0.15, rAmp:1.00, tAmp:0.30, tOff:0.38, start:0.62 }),
+        takeaway:"Marked sinus bradycardia: only three beats in five seconds. Every beat is still conducted normally — the question is whether the patient is perfusing at this rate.",
+        five:F("≈38/min — R–R spans nearly 8 large boxes (300 ÷ 7.9 ≈ 38).",
+               "Regular — equal, very long R–R intervals.",
+               "Upright P before each QRS — this is slow sinus rhythm, not a block with dropped beats.",
+               "PR interval ≈0.18 s, constant on every beat.",
+               "Narrow (≈0.08 s) — conduction below the sinus node is intact.") }
+    ],
+    "sinus-tachy": [
+      { label:"128/min · classic" },
+      { label:"108/min · just over the threshold",
+        trace:sinusTrace(108, { pr:0.16, pAmp:0.16, rAmp:1.02, tAmp:0.26, tOff:0.28, start:0.45 }),
+        takeaway:"Barely tachycardic, and the P waves are easy to see. This is the version that should make you hunt for a cause — pain, fever, anxiety, early volume loss.",
+        five:F("≈108/min — just above the 100/min cutoff.",
+               "Regular — R–R intervals are equal.",
+               "A clear upright P wave stands in front of every QRS.",
+               "PR interval ≈0.16 s, constant.",
+               "Narrow (≈0.08 s) — supraventricular conduction is normal.") },
+      { label:"148/min · P waves riding the T waves",
+        trace:sinusTrace(148, { pr:0.13, pAmp:0.14, rAmp:0.98, tAmp:0.20, tOff:0.24, start:0.42 }),
+        takeaway:"At 148/min sinus tachycardia crowds the flutter-with-2:1 neighborhood. The giveaway is the P wave deforming each T wave in the same place, with flat baseline between beats — no sawtooth.",
+        five:F("≈148/min — R–R is about 2 large boxes.",
+               "Regular — a fixed cadence, beat after beat.",
+               "A P wave rides on the tail of every T wave, identical each time. Compare T waves: each one has the same extra bump.",
+               "PR interval ≈0.13 s, constant — short because the whole cycle is compressed.",
+               "Narrow (≈0.08 s) — not VT, despite the rate.") }
+    ],
+    "afib": [
+      { label:"≈95/min · controlled rate" },
+      { label:"≈58/min · slow response, coarse baseline",
+        trace:afibTrace([0.55,1.75,2.45,3.85,4.65], 0.045, 6.3, 9.7),
+        takeaway:"A-fib does not have to be fast. A slow ventricular response with coarse fibrillatory waves still has the signature: irregularly irregular, no P waves. Ask about rate-slowing medication or AV node disease.",
+        five:F("Ventricular rate averages ≈58/min — count 5 QRS complexes in 5 seconds, but the gaps vary wildly.",
+               "Irregularly irregular — short and long R–R intervals with no pattern.",
+               "No discrete P waves; the baseline shows coarse fibrillatory wavelets.",
+               "No PR interval to measure.",
+               "Narrow (≈0.08 s) — impulses that pass the AV node conduct normally.") },
+      { label:"≈140/min · rapid response, fine baseline",
+        trace:afibTrace([0.35,0.72,1.25,1.58,2.05,2.48,2.82,3.35,3.72,4.20,4.58], 0.020, 8.1, 12.3),
+        takeaway:"Rapid A-fib: fast, narrow, and chaotic, with a fine fibrillatory baseline that is easy to miss. The irregularity — not the rate — separates it from SVT.",
+        five:F("Ventricular rate averages ≈140/min, but no two R–R intervals match.",
+               "Irregularly irregular at speed — march the R–R intervals and they never settle.",
+               "No P waves; only fine baseline fibrillation between complexes.",
+               "No PR interval exists to measure.",
+               "Narrow (≈0.08 s) — the AV node is being bombarded, but conduction below it is normal.") }
+    ],
+    "aflutter": [
+      { label:"4:1 conduction · ventricular rate 75" },
+      { label:"3:1 conduction · ventricular rate 100",
+        trace:flutterTrace(0.20, [0.75,1.35,1.95,2.55,3.15,3.75,4.35], 0.34, 0, 0.22),
+        takeaway:"Same 300/min sawtooth, but now every third flutter wave conducts, so the ventricles run at 100/min. The conduction ratio — not the atria — sets the pulse.",
+        five:F("Atrial rate 300/min; ventricular rate 100/min with 3:1 conduction.",
+               "Ventricular rhythm regular because the ratio is fixed.",
+               "No true P waves — continuous sawtooth flutter waves with no flat baseline.",
+               "No PR interval; flutter waves are not P waves.",
+               "Narrow (≈0.08 s) — conduction below the AV node is normal.") },
+      { label:"Variable conduction · irregular ventricles",
+        trace:flutterTrace(0.20, [0.75,1.55,2.15,2.95,3.55,4.35], 0.28, 0, 0.24),
+        takeaway:"Flutter with variable block can look irregular like A-fib — until you see the sawtooth marching through at exactly 300/min. The atrial activity is organized; only the conduction ratio changes.",
+        five:F("Atrial rate 300/min; ventricular rate averages ≈83/min as conduction alternates between 4:1 and 3:1.",
+               "Irregular ventricular rhythm, but in a repeating long-short pattern — unlike A-fib's chaos.",
+               "Sawtooth flutter waves march through the whole strip, including the pauses.",
+               "No PR interval to measure.",
+               "Narrow (≈0.08 s) on every conducted beat.") }
+    ],
+    "first-degree": [
+      { label:"PR 0.28 s · rate 64" },
+      { label:"PR 0.24 s · just over the limit, rate 78",
+        trace:sinusTrace(78, { pr:0.24, pAmp:0.16, rAmp:1.05, tAmp:0.27, tOff:0.33, start:0.62 }),
+        takeaway:"A subtle first-degree block: the PR interval is only one small box too long. Measure it — eyeballing misses exactly this version.",
+        five:F("≈78/min — normal rate.",
+               "Regular — equal R–R intervals.",
+               "Upright P before every QRS, and every P conducts. No dropped beats.",
+               "PR interval ≈0.24 s (6 small boxes), constant — beyond the 0.20 s limit. That is the whole diagnosis.",
+               "Narrow (≈0.08 s) — the delay is at the AV node.") },
+      { label:"PR 0.36 s · marked prolongation, rate 56",
+        trace:sinusTrace(56, { pr:0.36, pAmp:0.16, rAmp:1.00, tAmp:0.28, tOff:0.35, start:0.78 }),
+        takeaway:"Marked first-degree block: the P wave sits far in front of its QRS, close to the previous T wave. Still nothing is dropped — every impulse gets through, just very late.",
+        five:F("≈56/min — mildly slow, but rate is not the main finding.",
+               "Regular — R–R intervals are equal.",
+               "Every P wave is followed by a QRS. March the P waves out and each one has a partner.",
+               "PR interval ≈0.36 s (9 small boxes), constant — nearly double the normal maximum.",
+               "Narrow (≈0.08 s) — delay at the AV node, not the ventricles.") }
+    ],
+    "pvc": [
+      { label:"Two upright PVCs" },
+      { label:"Single negative PVC",
+        trace:timesTrace([0.50,1.29,2.87,3.66,4.45],
+          function(t,b){ return sinusBeat(t,b,0.17,0.33); },
+          function(t){ return 0.010*Math.sin(2*Math.PI*0.25*t) + negWide(t,1.92,1.02,0.050,0.38); }),
+        takeaway:"A PVC can point down instead of up — morphology depends on where in the ventricle it starts. Early, wide, no P wave, discordant T wave, compensatory pause: same diagnosis, opposite direction.",
+        five:F("Underlying sinus rate ≈76/min between ectopic beats.",
+               "Mostly regular, broken by one early wide beat and the pause after it.",
+               "P waves precede the narrow beats. The wide negative beat has no P wave in front of it.",
+               "PR ≈0.16 s on sinus beats; none to measure on the PVC.",
+               "Sinus QRS narrow; the PVC is wide and predominantly negative with an upright discordant T wave.") },
+      { label:"Ventricular bigeminy · every other beat",
+        trace:timesTrace([0.42,1.87,3.32,4.77],
+          function(t,b){ return sinusBeat(t,b,0.17,0.33); },
+          function(t){ return 0.010*Math.sin(2*Math.PI*0.25*t)
+            + pvcBeat(t,0.94) + pvcBeat(t,2.39) + pvcBeat(t,3.84); }),
+        takeaway:"Ventricular bigeminy: every sinus beat is followed by a PVC. The pulse can feel half the electrical rate, because the early PVCs may not perfuse.",
+        five:F("Electrical rate about 83/min, but only every other beat is a perfusing sinus beat.",
+               "Patterned irregularity — narrow beat, early wide beat, pause, repeat.",
+               "P waves precede only the narrow sinus beats.",
+               "PR ≈0.16 s on sinus beats; the PVCs have no PR interval.",
+               "Alternating narrow QRS and wide bizarre PVC with inverted discordant T wave.") }
+    ],
+    "vtach": [
+      { label:"172/min · upright complexes" },
+      { label:"138/min · slower VT, negative complexes",
+        trace:regularTrace(138, function(t,b){
+          return g(t,b-0.05,0.14,0.020) + ga(t,b,-1.02,0.030,0.058) + g(t,b+0.175,0.48,0.048);
+        }, 0.40),
+        takeaway:"Slower VT is the dangerous mimic: 138/min overlaps sinus tachycardia, but the complexes are wide, negative, and identical, with no P waves driving them. Wide and regular means VT until proven otherwise.",
+        five:F("≈138/min — slower than classic VT, which is exactly why it gets missed.",
+               "Regular — the wide complexes march out evenly.",
+               "No P waves driving the rhythm.",
+               "No PR interval — no atrial-to-ventricular sequence.",
+               "Wide (>0.12 s), monomorphic and predominantly negative in lead II, with discordant upright T waves.") },
+      { label:"205/min · very fast, lower amplitude",
+        trace:regularTrace(205, function(t,b){ return 0.82 * vtBeat(t,b); }, 0.32),
+        takeaway:"Very fast monomorphic VT. At 205/min there is no time for diastolic filling — expect hypotension and be ready to cardiovert.",
+        five:F("≈205/min — R–R spans about 1.5 large boxes.",
+               "Regular — identical wide complexes at a fixed cadence.",
+               "No visible P waves; the atria are not in charge.",
+               "No PR interval to measure.",
+               "Wide and monomorphic — every complex the same broad shape.") }
+    ],
+    "wandering-pacemaker": [
+      { label:"≈71/min · six P-wave shapes" },
+      { label:"≈63/min · slower, different P sequence",
+        trace:shiftingTrace([0.55,1.55,2.42,3.48,4.38],
+          ["inverted","low","tall","biphasic","notched"],
+          [0.13,0.21,0.16,0.19,0.22], 0.35),
+        takeaway:"Same wandering pacemaker, different order of P-wave shapes and a slower rate. The shapes change because the pacemaker site keeps moving — that, plus a rate under 100, is the diagnosis.",
+        five:F("≈63/min — well under the 100/min MAT threshold.",
+               "Slightly irregular — R–R intervals vary as the pacemaker site shifts.",
+               "At least three P-wave shapes: inverted, low, tall, biphasic and notched, one before every QRS.",
+               "PR interval varies beat to beat, roughly 0.13–0.22 s.",
+               "Narrow and unchanged — ventricular conduction is normal.") },
+      { label:"≈92/min · near the MAT threshold",
+        trace:shiftingTrace([0.45,1.08,1.78,2.38,3.08,3.72,4.38],
+          ["low","tall","inverted","notched","biphasic","upright","low"],
+          [0.20,0.15,0.13,0.18,0.21,0.16,0.20], 0.30),
+        takeaway:"Wandering pacemaker at 92/min, knocking on the MAT door. Rate is the only divider: cross 100/min with these shifting P waves and the name changes to multifocal atrial tachycardia.",
+        five:F("≈92/min — fast for wandering pacemaker, still under 100/min.",
+               "Slightly irregular — R–R intervals vary without a pattern.",
+               "A different P-wave shape before nearly every QRS: low, tall, inverted, notched, biphasic, upright.",
+               "PR interval changes with each pacemaker site.",
+               "Narrow — every impulse uses the normal conduction system.") }
+    ],
+    "mat": [
+      { label:"≈113/min · classic" },
+      { label:"≈102/min · just over the threshold",
+        trace:shiftingTrace([0.45,1.08,1.58,2.22,2.76,3.38,3.92,4.55],
+          ["tall","inverted","biphasic","low","notched","tall","inverted","biphasic"],
+          [0.15,0.13,0.20,0.18,0.19,0.14,0.13,0.20], 0.29),
+        takeaway:"MAT at its slowest: barely over 100/min, irregular, with a parade of P-wave shapes. It is commonly mistaken for A-fib — the discrete P wave before every QRS is the rescue.",
+        five:F("≈102/min on average — just above the threshold that separates MAT from wandering pacemaker.",
+               "Irregular — R–R intervals vary with no repeating pattern.",
+               "A discrete P wave before every QRS, in at least three shapes: tall, inverted, biphasic, low, notched.",
+               "PR interval varies as different atrial foci fire.",
+               "Narrow — supraventricular rhythm, normal ventricular conduction.") },
+      { label:"≈140/min · fast MAT",
+        trace:shiftingTrace([0.40,0.82,1.18,1.66,2.05,2.52,2.91,3.38,3.80,4.27,4.68],
+          ["biphasic","tall","inverted","low","upright","notched","tall","biphasic","inverted","low","tall"],
+          [0.19,0.14,0.13,0.18,0.16,0.20,0.14,0.19,0.13,0.18,0.15], 0.25),
+        takeaway:"Fast MAT in a hypoxic patient can race at 140/min and imitate A-fib with rapid response. Slow down and hunt: there is a P wave, in changing shapes, in front of every QRS.",
+        five:F("≈140/min on average.",
+               "Irregular — R–R intervals jump around without pattern.",
+               "P waves are present before every QRS but keep changing shape — the opposite of A-fib, where they are absent.",
+               "PR interval varies beat to beat.",
+               "Narrow — conduction below the AV node is intact.") }
+    ],
+    "avnrt": [
+      { label:"188/min · P buried in QRS" },
+      { label:"168/min · pseudo-S waves",
+        trace:regularTrace(168, function(t,b){
+          return beatAmp(t,b,1.00,0.20,0.23) + g(t,b+0.065,-0.13,0.013);
+        }, 0.36),
+        takeaway:"Typical AVNRT at 168/min. The small extra negative notch right after each QRS — a pseudo-S wave in lead II — is the retrograde P wave arriving almost simultaneously with the ventricles.",
+        five:F("≈168/min — classic reentry range, faster than most sinus tachycardia.",
+               "Metronome-regular.",
+               "No P wave before the QRS; a small pseudo-S notch follows each QRS instead.",
+               "No measurable PR interval.",
+               "Narrow — the ventricles are activated through the His–Purkinje system.") },
+      { label:"214/min · very fast SVT",
+        trace:regularTrace(214, function(t,b){
+          return beatAmp(t,b,0.95,0.16,0.19) + g(t,b+0.060,-0.07,0.012);
+        }, 0.30),
+        takeaway:"SVT at 214/min is almost never sinus. A regular narrow-complex tachycardia this fast, with no visible P wave, is AVNRT until proven otherwise.",
+        five:F("≈214/min — far beyond a physiologic sinus response at rest.",
+               "Perfectly regular — reentry circuits do not wander.",
+               "No P wave visible; atria and ventricles activate nearly together.",
+               "No PR interval to measure.",
+               "Narrow, though T waves crowd the next QRS at this rate.") }
+    ],
+    "aflutter-2to1": [
+      { label:"Ventricular rate 150 · atrial 300" },
+      { label:"Ventricular rate 140 · atrial 280",
+        trace:flutterTrace(60/280, beats(0.48, 120/280, 11), 0.34, 0, 0.20),
+        takeaway:"Flutter does not always sit at exactly 150. With an atrial rate of 280 and 2:1 conduction the pulse is 140 — the sawtooth, not the number, makes the diagnosis.",
+        five:F("Ventricular rate 140/min; atrial flutter rate 280/min — two flutter waves per QRS.",
+               "Regular, because the 2:1 ratio is fixed.",
+               "No true P waves and no flat baseline: a continuous sawtooth, one wave hidden in each QRS/T.",
+               "No PR interval.",
+               "Narrow — conduction below the AV node is normal.") },
+      { label:"Ventricular rate 160 · atrial 320",
+        trace:flutterTrace(60/320, beats(0.44, 120/320, 12), 0.27, -0.018, 0.19),
+        takeaway:"Faster flutter, same trap: a regular narrow tachycardia at 160 with a sawtooth baseline. If the rate is near 150 and the baseline never flattens, think 2:1 flutter.",
+        five:F("Ventricular rate 160/min; atrial rate 320/min with 2:1 conduction.",
+               "Regular — fixed conduction ratio.",
+               "Sawtooth flutter waves march through; alternate waves hide in the QRS/T.",
+               "No PR interval to measure.",
+               "Narrow on every beat.") }
+    ],
+    "junctional": [
+      { label:"46/min · inverted P before QRS" },
+      { label:"54/min · inverted P after QRS",
+        trace:timesTrace([0.62,1.73,2.84,3.95], function(t,b){
+          return beatAmp(t,b,1.05,0.27,0.36) + pWave(t,b+0.14,"inverted");
+        }, null),
+        takeaway:"A junctional escape rhythm can activate the atria after the ventricles, parking an inverted P wave just behind each QRS. Position varies; the retrograde shape and escape rate give it away.",
+        five:F("≈54/min — inside the 40–60/min junctional escape range.",
+               "Regular — one escape focus driving steadily.",
+               "Inverted P wave immediately after every QRS: retrograde atrial activation.",
+               "No PR interval; instead a short RP interval of about 0.14 s.",
+               "Narrow — ventricular conduction below the junction is intact.") },
+      { label:"40/min · P wave buried in QRS",
+        trace:timesTrace([0.55,2.05,3.55], function(t,b){
+          return beatAmp(t,b,1.02,0.28,0.37);
+        }, null),
+        takeaway:"When the junction fires atria and ventricles simultaneously, the P wave disappears into the QRS. A slow, regular, narrow rhythm with no P waves at all is junctional escape until proven otherwise.",
+        five:F("≈40/min — the slow end of the junctional escape range.",
+               "Regular — equal R–R intervals.",
+               "No visible P wave before or after the QRS — it is buried inside it.",
+               "No PR interval to measure.",
+               "Narrow — which separates a junctional escape from a wide ventricular escape at the same rate.") }
+    ],
+    "p-pulmonale": [
+      { label:"P waves 3.6 mm · rate 76" },
+      { label:"P waves 3.0 mm · rate 64",
+        trace:sinusTrace(64, { pr:0.16, pAmp:0.30, pSigma:0.019, rAmp:0.95, tAmp:0.25, tOff:0.35, start:0.58 }),
+        takeaway:"A milder P pulmonale: peaked P waves just over the 2.5 mm limit in lead II. Subtle versions are the ones that get overlooked on a busy shift.",
+        five:F("≈64/min — normal sinus rate.",
+               "Regular — steady sinus cadence.",
+               "Every P wave is the same tall, narrow spike, about 3.0 mm in lead II — over the 2.5 mm limit.",
+               "PR interval ≈0.16 s, constant.",
+               "Narrow — the abnormality is atrial, suggesting right atrial enlargement or pressure overload.") },
+      { label:"P waves 4.2 mm · rate 92",
+        trace:sinusTrace(92, { pr:0.15, pAmp:0.42, pSigma:0.018, rAmp:0.88, tAmp:0.22, tOff:0.30, start:0.50 }),
+        takeaway:"Dramatic P pulmonale at a faster sinus rate: P waves nearly half the height of the QRS. Think severe pulmonary hypertension or right-heart strain and look at the whole clinical picture.",
+        five:F("≈92/min — upper-normal sinus rate.",
+               "Regular — equal R–R intervals.",
+               "Identical tall, peaked P waves about 4.2 mm high before every QRS.",
+               "PR interval ≈0.15 s, constant.",
+               "Narrow — ventricular conduction is normal; the atria are the story.") }
+    ],
+    "sinus-arrhythmia": [
+      { label:"68–88/min · respiratory variation" },
+      { label:"56–72/min · slow, athletic pattern",
+        trace:timesTrace([0.55,1.62,2.55,3.38,4.38], function(t,b){
+          return sinusBeat(t,b,0.17,0.35);
+        }, null),
+        takeaway:"Sinus arrhythmia in a slow athletic heart: the rate drifts between the 50s and 70s with breathing. Identical P waves prove the sinus node never lost control.",
+        five:F("Varies from about 56 to 72/min, averaging near 63/min.",
+               "Phasically irregular — R–R intervals gradually shorten, then lengthen.",
+               "An identical upright P wave before every QRS.",
+               "PR interval constant at about 0.16 s.",
+               "Narrow and identical throughout.") },
+      { label:"78–95/min · faster phasic variation",
+        trace:timesTrace([0.45,1.22,1.92,2.55,3.25,4.02,4.72], function(t,b){
+          return sinusBeat(t,b,0.16,0.31);
+        }, null),
+        takeaway:"The same respiratory waxing and waning at a faster baseline rate. Gradual change with identical P waves is sinus arrhythmia, not wandering pacemaker or A-fib.",
+        five:F("Varies from about 78 to 95/min.",
+               "Phasically irregular — smooth speeding and slowing, no sudden jumps.",
+               "Identical upright P wave before every QRS; the shape never changes.",
+               "PR interval constant at about 0.15 s.",
+               "Narrow throughout.") }
+    ],
+    "pac": [
+      { label:"One PAC hiding in a T wave" },
+      { label:"Two PACs in one strip",
+        trace:timesTrace([0.50,1.33,2.83,3.66], function(t,b){
+          return sinusBeat(t,b,0.17,0.33);
+        }, function(t){
+          return 0.010*Math.sin(2*Math.PI*0.25*t)
+            + pWave(t,1.78,"biphasic") + beatAmp(t,1.92,1.02,0.24,0.30)
+            + pWave(t,4.10,"notched") + beatAmp(t,4.25,1.02,0.24,0.30);
+        }),
+        takeaway:"Two premature atrial contractions in five seconds — frequent PACs. Each early beat has an abnormal P wave, a narrow QRS, and a pause that is shorter than a full compensatory pause.",
+        five:F("Underlying sinus rate ≈72/min, interrupted twice by early beats.",
+               "Mostly regular with two premature beats and non-compensatory pauses.",
+               "Each early beat is preceded by an abnormal P wave — biphasic, then notched — deforming the T wave before it.",
+               "PR interval short on the PACs, about 0.14 s; constant 0.16 s on sinus beats.",
+               "Narrow, including the early beats — they came from the atria, unlike wide PVCs.") },
+      { label:"PAC with aberrant conduction · wide QRS",
+        trace:timesTrace([0.52,1.40,3.05,3.93,4.81], function(t,b){
+          return sinusBeat(t,b,0.17,0.33);
+        }, function(t){
+          return 0.010*Math.sin(2*Math.PI*0.25*t)
+            + pWave(t,1.93,"biphasic") + wideBeat(t,2.08,0.92,0.034,-0.16);
+        }),
+        takeaway:"An early PAC can find one bundle branch still refractory and conduct with aberrancy — a wide QRS that imitates a PVC. The abnormal P wave in front of it is the rescue.",
+        five:F("Underlying sinus rate ≈68/min with one early beat.",
+               "Regular except for the premature beat and its pause.",
+               "An abnormal biphasic P wave stands in front of the wide beat, deforming the previous T wave. A PVC has no such P wave.",
+               "PR interval short, about 0.11 s, on the aberrant beat.",
+               "Wide on the early beat only — aberrant conduction, not a ventricular origin.") }
+    ],
+    "atrial-tach": [
+      { label:"158/min · biphasic P waves" },
+      { label:"132/min · inverted P waves, long RP",
+        trace:regularTrace(132, function(t,b){
+          return pWave(t,b-0.20,"inverted") + beatAmp(t,b,1.03,0.23,0.26);
+        }, 0.48),
+        takeaway:"Focal atrial tachycardia from a low atrial focus: inverted P waves with a long RP segment and flat baseline between beats. The visible abnormal P separates it from AVNRT.",
+        five:F("≈132/min — tachycardia range, but slower than most AVNRT.",
+               "Regular — one ectopic focus firing steadily.",
+               "An inverted P wave before every QRS, with isoelectric baseline after it — not a sawtooth.",
+               "PR interval ≈0.19 s and constant; the long RP is what lets you see the P wave.",
+               "Narrow — normal conduction below the AV node.") },
+      { label:"168/min · P waves deforming T waves",
+        trace:regularTrace(168, function(t,b){
+          return pWave(t,b-0.19,"tall") + beatAmp(t,b,1.00,0.18,0.23);
+        }, 0.42),
+        takeaway:"Faster focal atrial tachycardia where each tall P wave lands on the tail of the previous T wave. Compare the T waves with a slower strip: the extra peak is the P wave.",
+        five:F("≈168/min — fast enough to compete with AVNRT.",
+               "Regular — a single focus at a fixed cadence.",
+               "A tall, narrow P wave before every QRS, deforming the preceding T wave in the same place each time.",
+               "PR interval ≈0.18 s, constant.",
+               "Narrow — supraventricular conduction is normal.") }
+    ],
+    "mobitz-1": [
+      { label:"PR 0.16 → 0.27 → 0.36 s, then a drop" },
+      { label:"Five P waves per cycle · atrial rate 70",
+        trace:function(t){
+          var v = 0.010*Math.sin(2*Math.PI*0.24*t);
+          [0.18,1.037,1.894,2.751,3.608,4.465].forEach(function(p){ v += pWave(t,p,"upright"); });
+          [0.36,1.297,2.234,3.171,4.645].forEach(function(b){ v += beatAmp(t,b,1.05,0.27,0.33); });
+          return v;
+        },
+        takeaway:"A longer Wenckebach cycle: four conducted beats with lengthening PR intervals, then a dropped QRS, then the cycle resets. Grouped beating is the visual signature.",
+        five:F("Atrial rate 70/min; ventricular rate averages about 60/min.",
+               "Patterned irregularity — grouped beats, then a pause.",
+               "P waves march regularly; the fifth P wave has no QRS after it.",
+               "PR lengthens 0.18 → 0.26 → 0.34 → 0.42 s before the dropped beat, then resets short.",
+               "Narrow — block at the AV node, typical for Mobitz I.") },
+      { label:"3:2 Wenckebach · atrial rate 96",
+        trace:function(t){
+          var v = 0.010*Math.sin(2*Math.PI*0.24*t);
+          [0.15,0.775,1.40,2.025,2.65,3.275,3.90,4.525].forEach(function(p){ v += pWave(t,p,"upright"); });
+          [0.29,0.995,2.165,2.87,4.04,4.745].forEach(function(b){ v += beatAmp(t,b,1.03,0.25,0.30); });
+          return v;
+        },
+        takeaway:"Wenckebach at a faster atrial rate drops every third beat. Even with only two conducted beats per cycle, the PR lengthening before the drop names it Mobitz I.",
+        five:F("Atrial rate 96/min; ventricular rate averages about 72/min.",
+               "Patterned irregularity — pairs of beats separated by pauses.",
+               "Regular P waves; every third P wave is not conducted.",
+               "PR lengthens from about 0.14 to 0.22 s, then a beat drops and the cycle resets.",
+               "Narrow — AV nodal block.") }
+    ],
+    "mobitz-2": [
+      { label:"Wide QRS · one sudden drop" },
+      { label:"Narrow QRS · sudden drop without warning",
+        trace:function(t){
+          var v = 0.010*Math.sin(2*Math.PI*0.24*t);
+          [0.22,0.934,1.648,2.362,3.076,3.790,4.504].forEach(function(p){ v += pWave(t,p,"upright"); });
+          [0.40,1.114,1.828,3.256,3.970,4.684].forEach(function(b){ v += beatAmp(t,b,1.04,0.26,0.33); });
+          return v;
+        },
+        takeaway:"Mobitz II usually has a wide QRS, but a narrow one does not exclude it — the block can sit in the His bundle itself. The constant PR interval with a sudden dropped beat is the diagnosis.",
+        five:F("Atrial rate about 84/min; ventricular rate averages about 72/min.",
+               "Regular, then one unexpected pause where a QRS should be.",
+               "P waves are regular and identical; one is simply not conducted.",
+               "PR interval constant at about 0.17 s on every conducted beat — no lengthening before the drop.",
+               "Narrow here, pointing to block in the His bundle rather than the bundle branches. It still needs urgent pacing evaluation.") },
+      { label:"Frequent drops · every third P wave",
+        trace:function(t){
+          var v = 0.010*Math.sin(2*Math.PI*0.24*t);
+          [0.15,0.90,1.65,2.40,3.15,3.90,4.65].forEach(function(p){ v += pWave(t,p,"upright"); });
+          [0.32,1.07,2.57,3.32,4.82].forEach(function(b){ v += wideBeat(t,b,0.92,0.036,-0.18); });
+          return v;
+        },
+        takeaway:"High-grade Mobitz II dropping every third beat. Frequent sudden drops with a wide QRS mean the infranodal conduction system is failing — this patient needs pacing, not observation.",
+        five:F("Atrial rate 80/min; ventricular rate averages about 60/min.",
+               "Patterned pauses, but each drop arrives without PR lengthening first.",
+               "Regular identical P waves; every third one has no QRS.",
+               "PR interval fixed at about 0.16 s on conducted beats.",
+               "Wide — disease below the AV node in the His–Purkinje system.") }
+    ],
+    "complete-heart-block": [
+      { label:"Atria 78 · narrow escape at 42" },
+      { label:"Atria 92 · wide ventricular escape at 36",
+        trace:function(t){
+          var v = 0.010*Math.sin(2*Math.PI*0.23*t);
+          [0.15,0.802,1.454,2.106,2.758,3.410,4.062,4.714].forEach(function(p){ v += pWave(t,p,"upright"); });
+          [0.75,2.417,4.083].forEach(function(b){ v += pvcBeat(t,b); });
+          return v;
+        },
+        takeaway:"Complete heart block with a wide ventricular escape at 36/min — the least reliable backup pacemaker. P waves march straight through the wide complexes without disturbing them.",
+        five:F("Atrial rate about 92/min; ventricular escape rate about 36/min. Two independent rates.",
+               "P–P regular and R–R regular, but completely independent of each other.",
+               "Far more P waves than QRS complexes; P waves march through QRS and T waves.",
+               "No consistent PR interval — there is no AV conduction at all.",
+               "Wide and bizarre — a ventricular escape rhythm, slower and less reliable than a junctional one.") },
+      { label:"Atria 64 · junctional escape at 52",
+        trace:function(t){
+          var v = 0.010*Math.sin(2*Math.PI*0.23*t);
+          [0.20,1.138,2.075,3.013,3.950,4.888].forEach(function(p){ v += pWave(t,p,"upright"); });
+          [0.68,1.834,2.988,4.142].forEach(function(b){ v += beatAmp(t,b,1.03,0.27,0.35); });
+          return v;
+        },
+        takeaway:"The sneaky version: atrial and ventricular rates are close, so one P wave happens to land a normal PR distance before a QRS. March both rhythms out — the apparent PR interval keeps changing because nothing conducts.",
+        five:F("Atrial rate about 64/min; ventricular escape about 52/min — close enough to fool a quick glance.",
+               "Each rhythm is regular on its own; together they drift in and out of alignment.",
+               "More P waves than QRS complexes, marching through at their own cadence.",
+               "Apparent PR interval varies randomly — long, longer, buried, then briefly normal-looking by coincidence.",
+               "Narrow — a junctional escape rhythm is driving the ventricles.") }
+    ],
+    "preexcited-afib": [
+      { label:"Average ≈168/min · varying wide QRS" },
+      { label:"Average ≈124/min · slower but still irregular and wide",
+        trace:function(t){
+          var times=[0.25,0.78,1.08,1.72,2.08,2.68,3.02,3.66,4.05,4.62],
+              amps=[0.90,1.08,0.80,1.14,0.86,1.02,0.78,1.10,0.88,1.00],
+              sigmas=[0.042,0.052,0.034,0.056,0.037,0.047,0.032,0.054,0.038,0.045],
+              v=fibrillatoryBaseline(t);
+          times.forEach(function(b,i){ v += wideBeat(t,b,amps[i],sigmas[i],-0.15); });
+          return v;
+        },
+        takeaway:"Pre-excited A-fib does not have to be blazing fast to be dangerous. Irregular, wide, and changing shape beat to beat still means an accessory pathway is conducting — avoid AV-nodal blockers.",
+        five:F("Average ventricular rate about 124/min, with R–R intervals swinging widely.",
+               "Irregularly irregular — the A-fib signature, at any speed.",
+               "No discrete P waves; fibrillatory baseline between complexes.",
+               "No PR interval; impulses bypass the AV node.",
+               "Wide with beat-to-beat changes in width and shape as fusion varies — not fixed aberrancy.") },
+      { label:"Average ≈176/min · shortest R–R 0.26 s",
+        trace:function(t){
+          var times=[0.20,0.50,0.82,1.08,1.50,1.82,2.12,2.54,2.86,3.18,3.58,3.90,4.24,4.62],
+              amps=[0.94,1.12,0.80,1.16,0.86,1.05,0.78,1.13,0.90,1.07,0.82,1.14,0.88,1.01],
+              sigmas=[0.044,0.054,0.033,0.057,0.037,0.048,0.031,0.055,0.039,0.049,0.034,0.056,0.038,0.046],
+              v=fibrillatoryBaseline(t);
+          times.forEach(function(b,i){ v += wideBeat(t,b,amps[i],sigmas[i],-0.15); });
+          return v;
+        },
+        takeaway:"Very rapid pre-excited A-fib with a shortest R–R of 0.26 s. This can degenerate into VF — urgent expert help, procainamide or cardioversion pathways, and no AV-nodal blockers.",
+        five:F("Average ventricular rate about 176/min; the shortest R–R interval is 0.26 s, an instantaneous rate over 230/min.",
+               "Irregularly irregular — never the metronome regularity of monomorphic VT.",
+               "No P waves; the baseline fibrillates.",
+               "No PR interval.",
+               "Wide and constantly changing shape as accessory-pathway and AV-nodal conduction fuse in varying proportions.") }
+    ],
+    "wpw": [
+      { label:"PR 0.10 s · clear delta wave" },
+      { label:"Subtle pre-excitation · rate 84",
+        trace:timesTrace(beats(0.55,60/84,7), function(t,b){
+          return pWave(t,b-0.17,"upright") + wpwBeat(t,b,0.16,0.028);
+        }, null),
+        takeaway:"Subtle WPW: a small delta wave and a borderline-short PR interval. Easy to miss, and exactly the version that matters before someone gives an AV-nodal blocker during A-fib.",
+        five:F("≈84/min — normal sinus rate.",
+               "Regular, beat after identical beat.",
+               "Normal upright P wave before every QRS.",
+               "PR interval short, about 0.12 s — the accessory pathway skips part of the AV node delay.",
+               "Slightly wide, about 0.11 s, with a small slurred delta wave on the upstroke.") },
+      { label:"Marked pre-excitation · rate 62",
+        trace:timesTrace(beats(0.60,60/62,5), function(t,b){
+          return pWave(t,b-0.14,"upright") + wpwBeat(t,b,0.42,0.052);
+        }, null),
+        takeaway:"Marked WPW pattern: the delta wave is huge, the PR interval almost vanishes, and the QRS is frankly wide. Most of the ventricle is being activated early through the accessory pathway.",
+        five:F("≈62/min — normal sinus rate; the route is the abnormality.",
+               "Regular throughout.",
+               "Normal upright P wave, sitting almost on top of the QRS.",
+               "PR interval very short, about 0.08 s.",
+               "Wide, about 0.16 s, with a large slurred delta wave merging into the R wave.") }
+    ],
+    "bbb": [
+      { label:"Notched QRS 0.13 s · rate 70" },
+      { label:"Wider QRS 0.16 s · rate 58",
+        trace:timesTrace(beats(0.60,60/58,5), function(t,b){
+          return pWave(t,b-0.18,"upright") + bbbBeat(t,b,1.05,1.35);
+        }, null),
+        takeaway:"A wider bundle branch block at a slow sinus rate. The PR interval stays normal — that is what separates bundle branch block from WPW, where the PR is short and a delta wave slurs the upstroke.",
+        five:F("≈58/min — mildly slow sinus rate.",
+               "Regular — every beat conducts the same slow way.",
+               "Normal upright P wave before every QRS.",
+               "PR interval normal, about 0.17 s.",
+               "Wide, about 0.16 s, notched with two R peaks and a discordant T wave. Right versus left bundle branch block needs V1 and V6.") },
+      { label:"Bundle branch block at rate 92",
+        trace:timesTrace(beats(0.52,60/92,7), function(t,b){
+          return pWave(t,b-0.15,"upright") + bbbBeat(t,b,0.85,1.15);
+        }, null),
+        takeaway:"Bundle branch block at a faster rate with lower voltage. Rate and amplitude change; the wide notched QRS with a normal PR interval does not.",
+        five:F("≈92/min — upper-normal sinus rate.",
+               "Regular throughout.",
+               "Normal upright P wave before every QRS.",
+               "PR interval normal, about 0.14 s.",
+               "Wide, about 0.13 s, and notched — one ventricle depolarizing late, cell to cell.") }
+    ],
+    "torsades": [
+      { label:"≈200/min · twisting spindle" },
+      { label:"≈230/min · faster twist, starts negative",
+        trace:function(t){
+          var amps=[-0.30,-0.80,-1.05,-0.75,-0.30,0.35,0.85,1.05,0.70,0.25,-0.35,-0.85,-1.00,-0.65,-0.20,0.40,0.80],
+              v=0;
+          amps.forEach(function(amp,i){
+            var b=0.24+i*0.26;
+            v += g(t,b,amp,0.042) + g(t,b+0.09,-amp*0.35,0.038);
+          });
+          return v;
+        },
+        takeaway:"Faster torsades starting in the negative phase. The spindle envelope — amplitude waxing, waning and flipping polarity — is the fingerprint, whatever phase you catch it in.",
+        five:F("About 230/min — intervals barely matter at this speed.",
+               "QRS amplitude waxes and wanes, flipping polarity every 5–10 beats.",
+               "No P waves — a ventricular rhythm.",
+               "No PR interval; the culprit QT is measured outside the episode.",
+               "Wide and polymorphic, twisting around the baseline.") },
+      { label:"≈176/min · slower, longer spindle",
+        trace:function(t){
+          var amps=[0.25,0.60,0.95,1.05,0.80,0.40,-0.10,-0.55,-0.90,-1.00,-0.70,-0.30,0.20,0.65],
+              v=0;
+          amps.forEach(function(amp,i){
+            var b=0.30+i*0.34;
+            v += g(t,b,amp,0.050) + g(t,b+0.11,-amp*0.35,0.044);
+          });
+          return v;
+        },
+        takeaway:"Slower torsades with a longer spindle cycle. It is still polymorphic VT from a prolonged QT: magnesium, potassium repletion, stop QT-prolonging drugs, defibrillate if unstable.",
+        five:F("About 176/min.",
+               "Amplitude envelope swells and shrinks over a longer cycle, flipping polarity midway.",
+               "No P waves.",
+               "No PR interval to measure.",
+               "Wide and polymorphic — shape and axis change continuously, unlike monomorphic VT.") }
+    ],
+    "vfib": [
+      { label:"Coarse VF" },
+      { label:"Fine VF · low amplitude",
+        trace:function(t){
+          var env=0.85+0.15*Math.sin(2*Math.PI*0.6*t+1.0);
+          return env*(0.16*Math.sin(2*Math.PI*5.4*t+0.6*Math.sin(2*Math.PI*1.1*t))
+                    + 0.10*Math.sin(2*Math.PI*7.9*t+2.1)
+                    + 0.06*Math.sin(2*Math.PI*10.7*t+0.9));
+        },
+        takeaway:"Fine VF: low-amplitude chaos that can be mistaken for asystole. Check another lead and the patient — fine VF is still shockable, and CPR quality is what coarsens it.",
+        five:F("No rate can be measured — there are no beats.",
+               "Completely chaotic, no repeating pattern.",
+               "No P waves.",
+               "No intervals exist to measure.",
+               "No identifiable QRS complexes — just low-amplitude fibrillatory waves, which separates fine VF from a truly flat line.") },
+      { label:"Very coarse VF · high amplitude",
+        trace:function(t){
+          var env=0.82+0.18*Math.sin(2*Math.PI*0.8*t+0.5);
+          return env*(0.46*Math.sin(2*Math.PI*4.1*t+0.9*Math.sin(2*Math.PI*0.8*t))
+                    + 0.30*Math.sin(2*Math.PI*6.1*t+0.7)
+                    + 0.17*Math.sin(2*Math.PI*8.6*t+1.9));
+        },
+        takeaway:"Very coarse VF, early after arrest — the myocardium still has energy. This is the VF most likely to respond to immediate defibrillation.",
+        five:F("No measurable rate — no organized beats.",
+               "Chaotic with varying amplitude, no pattern.",
+               "No P waves.",
+               "No PR, QRS or QT intervals.",
+               "No discrete QRS complexes despite the large deflections — the waves never repeat a shape, unlike VT.") }
+    ],
+    "paced": [
+      { label:"75/min · spike before every wide QRS" },
+      { label:"60/min · negative paced complexes",
+        trace:regularTrace(60, function(t,b){
+          return g(t,b-0.07,1.25,0.0035) + negWide(t,b,0.98,0.050,0.36);
+        }, 0.45),
+        takeaway:"Ventricular pacing at 60/min with predominantly negative complexes in lead II — lead vector, not malfunction. Every spike captures: spike, wide QRS, discordant T wave.",
+        five:F("60/min, set by the pacemaker.",
+               "Metronome-regular with a fixed spike-to-QRS relationship.",
+               "No P wave drives these beats; the pacing spike does.",
+               "No PR interval; the spike sits a fixed distance before each QRS.",
+               "Wide and predominantly negative with an upright discordant T wave — right-ventricular origin.") },
+      { label:"88/min · faster pacing rate",
+        trace:regularTrace(88, function(t,b){
+          return g(t,b-0.07,1.50,0.0035) + wideBeat(t,b,0.88,0.042,-0.24);
+        }, 0.38),
+        takeaway:"The same ventricular paced rhythm programmed faster, at 88/min. Capture is consistent: every tall spike is followed by a wide QRS and discordant T wave.",
+        five:F("88/min, pacemaker-set.",
+               "Perfectly regular by design.",
+               "No driving P wave; spikes precede every QRS.",
+               "No PR interval to measure.",
+               "Wide with discordant T wave, because activation spreads cell to cell from the pacing site.") }
+    ],
+    "idioventricular": [
+      { label:"≈36/min · wide escape beats" },
+      { label:"≈28/min · very slow, negative complexes",
+        trace:timesTrace([0.55,2.69,4.84], function(t,b){
+          return negWide(t,b,1.00,0.052,0.38);
+        }, null),
+        takeaway:"A ventricular escape rhythm at 28/min with negative complexes. This is a heart running on its last backup pacemaker — expect hypotension and prepare pacing support.",
+        five:F("About 28/min — the intrinsic rate of a ventricular focus.",
+               "Regular — one focus firing steadily, very slowly.",
+               "No P waves in front of the QRS complexes.",
+               "No PR interval.",
+               "Wide, predominantly negative, with upright discordant T waves.") },
+      { label:"40/min · upper end of ventricular escape",
+        trace:timesTrace([0.60,2.10,3.60], function(t,b){
+          return 1.08 * pvcBeat(t,b);
+        }, null),
+        takeaway:"Idioventricular rhythm at 40/min, the top of the ventricular escape range. Faster than this with the same morphology would be accelerated idioventricular rhythm; the width and absent P waves stay the same.",
+        five:F("40/min — faster than a typical ventricular escape, still far below a junctional rate.",
+               "Regular — steady single-focus firing.",
+               "No P waves driving the beats.",
+               "No PR interval.",
+               "Wide and bizarre with discordant T waves — cell-to-cell ventricular activation.") }
+    ],
+    "inferior-stemi": [
+      { label:"III > II · reciprocal depression in aVL" },
+      { label:"II ≥ III · lateral involvement",
+        twelveVariant:{ rate:68, overrides:{
+          I:{ st:0.08, t:0.30 }, II:{ q:-0.14, st:0.34, t:0.52 },
+          III:{ q:-0.10, st:0.26, t:0.44 }, aVL:{ st:0.12, t:0.34 },
+          aVF:{ q:-0.12, st:0.30, t:0.48 }, V5:{ st:0.16, t:0.42 }, V6:{ st:0.14, t:0.40 }
+        } },
+        takeaway:"Inferior STEMI where lead II elevation equals or exceeds III, with lateral ST elevation in I, aVL, V5 and V6 — a circumflex-territory pattern. Same emergency, different culprit artery clues.",
+        clue:"ST elevation spans II, III and aVF and extends into the lateral leads I, aVL, V5 and V6, with II at least as elevated as III.",
+        five:F("About 68/min — sinus rate; the ST segments are the emergency.",
+               "Regular sinus rhythm in every lead.",
+               "Upright in I, II and aVF, inverted in aVR — correct limb-lead placement.",
+               "PR and QRS durations normal; ST elevation in II, III, aVF and the lateral leads.",
+               "Narrow, with inferior Q-wave formation and no reciprocal depression in aVL this time — aVL is elevated instead.") },
+      { label:"Marked elevation · deep inferior Q waves",
+        twelveVariant:{ rate:92, overrides:{
+          I:{ st:-0.20, t:0.00 }, II:{ q:-0.24, st:0.42, t:0.62 },
+          III:{ q:-0.32, st:0.55, t:0.72 }, aVL:{ st:-0.28, t:-0.14 },
+          aVF:{ q:-0.28, st:0.48, t:0.66 }, V2:{ st:-0.12, t:0.26 }
+        } },
+        takeaway:"A florid inferior STEMI: tombstone-leaning ST elevation greatest in III, deep inferior Q waves, and strong reciprocal depression in I and aVL. Activate reperfusion now.",
+        clue:"Massive contiguous inferior ST elevation, III greater than II, mirrored by deep reciprocal depression in I and aVL.",
+        five:F("About 92/min — sinus tachycardia range, common with pain and inferior MI.",
+               "Regular across all twelve leads.",
+               "Normal P-wave polarity for sinus rhythm with correct electrodes.",
+               "PR normal; the ST segment is markedly elevated in II, III and aVF.",
+               "Narrow with deep pathologic Q waves inferiorly and reciprocal ST depression in I/aVL.") }
+    ],
+    "posterior-mi": [
+      { label:"ST depression and tall R in V1–V3" },
+      { label:"Subtle · maximal in V2",
+        twelveVariant:{ rate:64, overrides:{
+          V1:{ r:0.42, s:-0.48, st:-0.10, t:0.26 },
+          V2:{ r:0.82, s:-0.28, st:-0.15, t:0.38 },
+          V3:{ r:0.95, s:-0.38, st:-0.12, t:0.40 }
+        } },
+        takeaway:"A subtle posterior occlusion pattern, maximal in V2. Even 1–1.5 mm of horizontal ST depression with a growing R wave in V1–V3 deserves posterior leads V7–V9.",
+        clue:"Horizontal ST depression with a tall broad R and upright T, maximal in V2 — the mirror image of posterior ST elevation.",
+        five:F("About 64/min — a calm rate hiding an occlusion pattern.",
+               "Regular sinus rhythm.",
+               "Normal P-wave polarity: upright in II, inverted in aVR.",
+               "PR normal; horizontal ST depression in V1–V3, deepest in V2.",
+               "Narrow, with an abnormally tall R wave and R/S ratio approaching 1 in V2–V3.") },
+      { label:"Extends to V4 · tall upright T waves",
+        twelveVariant:{ rate:88, overrides:{
+          V1:{ r:0.62, s:-0.30, st:-0.20, t:0.40 },
+          V2:{ r:1.15, s:-0.12, st:-0.30, t:0.54 },
+          V3:{ r:1.22, s:-0.18, st:-0.26, t:0.52 },
+          V4:{ r:1.25, s:-0.25, st:-0.14, t:0.48 }
+        } },
+        takeaway:"An extensive posterior MI pattern reaching V4, with tall upright T waves. This is an occlusion equivalent — treat it with STEMI urgency, not as generic anterior ischemia.",
+        clue:"Deep horizontal ST depression, dominant R waves and tall upright T waves across V1–V4, maximal in V2–V3.",
+        five:F("About 88/min — upper-normal sinus rate.",
+               "Regular in all leads.",
+               "Normal sinus P-wave polarity.",
+               "PR normal; marked horizontal ST depression from V1 through V4.",
+               "Narrow with R/S ratio well over 1 in V2–V3 — the mirror of posterior Q waves.") }
+    ],
+    "lead-reversal": [
+      { label:"Inverted I · upright aVR · normal chest leads" },
+      { label:"Low voltage · rate 62",
+        twelveVariant:{ rate:62, overrides:{
+          I:{ p:-0.09, q:0.05, r:0.08, s:-0.58, st:-0.03, t:-0.20 },
+          II:{ p:0.08, q:-0.03, r:0.44, s:-0.08, t:0.16 },
+          III:{ p:0.13, q:-0.05, r:0.82, s:-0.12, t:0.26 },
+          aVR:{ p:0.06, q:-0.02, r:0.36, s:-0.06, t:0.12 },
+          aVL:{ p:-0.09, q:0.03, r:0.14, s:-0.54, t:-0.20 }
+        } },
+        takeaway:"Arm-lead reversal at low voltage: lead I is inverted and aVR upright, while the chest leads progress normally. Swap the arm electrodes and repeat — do not diagnose dextrocardia.",
+        clue:"P, QRS and T inverted in I and upright in aVR, with normal V1–V6 R-wave progression.",
+        five:F("About 62/min — ordinary sinus rate.",
+               "Regular in every lead; only limb-lead polarity is wrong.",
+               "P inverted in I, upright in aVR — impossible with correct electrodes in sinus rhythm.",
+               "Intervals normal; swapping arm leads changes polarity, not timing.",
+               "Predominantly negative in I, positive in aVR, normal precordial progression.") },
+      { label:"Deeply negative lead I · rate 88",
+        twelveVariant:{ rate:88, overrides:{
+          I:{ p:-0.14, q:0.07, r:0.10, s:-0.95, st:-0.05, t:-0.32 },
+          II:{ p:0.09, q:-0.03, r:0.42, s:-0.08, t:0.16 },
+          III:{ p:0.18, q:-0.07, r:1.18, s:-0.16, t:0.36 },
+          aVR:{ p:0.10, q:-0.04, r:0.58, s:-0.05, t:0.20 },
+          aVL:{ p:-0.14, q:0.05, r:0.16, s:-0.82, t:-0.30 }
+        } },
+        takeaway:"A dramatic arm-lead reversal: lead I is deeply negative and III is huge, yet V1–V6 march normally. The chest leads acquit the heart; the arm electrodes are guilty.",
+        clue:"Deeply inverted P/QRS/T in I with an upright aVR, but completely normal precordial R-wave progression.",
+        five:F("About 88/min — sinus rhythm underneath the wiring error.",
+               "Regular throughout.",
+               "P inverted in I and upright in aVR.",
+               "PR, QRS and QT intervals normal.",
+               "Negative in I, positive in aVR, tall in III — with normal chest-lead progression, excluding dextrocardia.") }
+    ],
+    "artifact": [
+      { label:"Noise in lead I only" },
+      { label:"Noise in lead II only",
+        twelveVariant:{ rate:72, artifactLead:"II", artifactAmp:1.15, artifactSeed:2.4 },
+        takeaway:"Muscle artifact filling lead II — the lead everyone watches — while the simultaneous leads show calm sinus rhythm. Check the patient and the electrode before treating a rhythm that is not there.",
+        clue:"The chaos lives in lead II only. Clean simultaneous leads show regular narrow QRS complexes with P waves marching through.",
+        five:F("Underlying rate about 72/min in the clean leads.",
+               "QRS complexes regular and marching through the noisy lead at the same cadence.",
+               "P waves visible before every QRS in clean leads; buried in noise in lead II.",
+               "PR and QRS intervals normal where measurable.",
+               "Narrow and identical in clean leads — not VF, not A-fib.") },
+      { label:"Noise in lead V5 only",
+        twelveVariant:{ rate:84, artifactLead:"V5", artifactAmp:0.9, artifactSeed:4.1 },
+        takeaway:"Artifact isolated to V5, with the rest of the precordium and limb leads clean. One noisy lead never makes an arrhythmia diagnosis.",
+        clue:"Only V5 is chaotic; V4 and V6 beside it show the same regular sinus beats without noise.",
+        five:F("Underlying rate about 84/min.",
+               "Regular QRS cadence in every clean lead, marching through V5.",
+               "P waves before every QRS in the clean leads.",
+               "Intervals normal where they can be measured.",
+               "Narrow with normal R-wave progression in the clean precordial leads.") }
+    ]
+  };
+
+  // Flatten the library: one question object per example (93 total).
+  var QUESTIONS = [];
+  RHYTHMS.forEach(function(base){
+    var variants = VARIANTS[base.id] || [{ label:"Example 1" }];
+    variants.forEach(function(variant, i){
+      var q = {}, k;
+      for (k in base) q[k] = base[k];
+      for (k in variant) q[k] = variant[k];
+      q.baseId = base.id;
+      q.qid = base.id + "-" + (i + 1);
+      q.variantIndex = i;
+      q.variantLabel = variant.label || ("Example " + (i + 1));
+      QUESTIONS.push(q);
+    });
+  });
+
   // Plausible choices that are not themselves questions in any set.
   var EXTRA_CHOICES = [
     { id:"asystole", name:"Asystole" },
@@ -1112,7 +1979,7 @@
     V5: { p:0.11, q:-0.05, r:1.05, s:-0.22, st:0, t:0.35 },
     V6: { p:0.11, q:-0.04, r:0.90, s:-0.15, st:0, t:0.30 }
   };
-  function twelveLeadParams(pattern){
+  function twelveLeadParams(pattern, variant){
     var leads = {}, lead;
     LEAD_ORDER.forEach(function(name){
       leads[name] = {};
@@ -1145,11 +2012,15 @@
       set("aVR", { p:0.08, q:-0.03, r:0.45, s:-0.08, t:0.15 });
       set("aVL", { p:-0.12, q:0.04, r:0.18, s:-0.68, t:-0.25 });
     }
+    if (variant && variant.overrides){
+      for (var name in variant.overrides) set(name, variant.overrides[name]);
+    }
     return leads;
   }
-  function leadValue(t, p, pattern, lead){
-    var v = 0;
-    [0.45,1.25,2.05,2.85].forEach(function(b){
+  function leadValue(t, p, pattern, lead, variant){
+    var v = 0, rate = variant && variant.rate ? variant.rate : 75, beatTimes = [];
+    for (var bt = 0.42; bt < 3.35; bt += 60 / rate) beatTimes.push(bt);
+    beatTimes.forEach(function(b){
       v += g(t, b - 0.17, p.p, 0.026);
       if (p.p2) v += g(t, b - 0.125, p.p2, 0.020);
       v += g(t, b - 0.022, p.q, 0.008);
@@ -1158,16 +2029,21 @@
       v += g(t, b + 0.20, p.st, 0.105);   // ST segment shift
       v += g(t, b + 0.36, p.t, 0.050);
     });
-    if (pattern === "artifact" && lead === "I"){
-      v += 0.13*Math.sin(2*Math.PI*13.7*t)
-         + 0.10*Math.sin(2*Math.PI*21.3*t + 1.7)
-         + 0.07*Math.sin(2*Math.PI*31.7*t + 0.4)
-         + 0.08*Math.sin(2*Math.PI*1.3*t);
+    var artifactLead = variant && variant.artifactLead ? variant.artifactLead : "I";
+    if (pattern === "artifact" && lead === artifactLead){
+      var amp = variant && variant.artifactAmp ? variant.artifactAmp : 1;
+      var seed = variant && variant.artifactSeed ? variant.artifactSeed : 0;
+      v += amp * (0.13*Math.sin(2*Math.PI*13.7*t + seed)
+         + 0.10*Math.sin(2*Math.PI*21.3*t + 1.7 + seed)
+         + 0.07*Math.sin(2*Math.PI*31.7*t + 0.4 + seed)
+         + 0.08*Math.sin(2*Math.PI*1.3*t + seed));
     }
     return v;
   }
-  function twelveLeadSVG(pattern){
-    var leads = twelveLeadParams(pattern);
+  function twelveLeadSVG(question){
+    var pattern = typeof question === "string" ? question : question.pattern;
+    var variant = typeof question === "string" ? null : question.twelveVariant;
+    var leads = twelveLeadParams(pattern, variant);
     var pairs = [["I","V1"],["II","V2"],["III","V3"],["aVR","V4"],["aVL","V5"],["aVF","V6"]];
     var panelW = 500, panelH = 150, out = "";
     pairs.forEach(function(pair, row){
@@ -1175,7 +2051,7 @@
         var x0 = col * panelW, y0 = row * panelH, pts = [], i, t;
         for (i = 0; i <= 892; i++){
           t = i * 0.004;
-          pts.push((x0 + t * 140).toFixed(1) + "," + (y0 + 88 - leadValue(t, leads[lead], pattern, lead) * 56).toFixed(1));
+          pts.push((x0 + t * 140).toFixed(1) + "," + (y0 + 88 - leadValue(t, leads[lead], pattern, lead, variant) * 56).toFixed(1));
         }
         out += '<rect x="'+x0+'" y="'+y0+'" width="'+panelW+'" height="'+panelH+'" fill="#fdf4ec"/>' +
                '<rect x="'+x0+'" y="'+y0+'" width="'+panelW+'" height="'+panelH+'" fill="url(#large12)"/>' +
@@ -1204,32 +2080,32 @@
   var SET_INFO = {
     challenge: {
       label: "Full Challenge",
-      title: "25 questions. Name every rhythm.",
-      intro: "A mixed challenge drawn from a 31-question library — sinus rhythms, supraventricular traps, blocks, wide-complex and lethal rhythms, plus 12-lead patterns. Pick a focused set, or run the full challenge.",
+      title: "30 questions. Name every rhythm.",
+      intro: "Three different examples of every rhythm — 31 rhythms, 93 strips and 12-leads in the library. The Full Challenge draws 30 rhythms and one example of each at random, so no two runs match. Pick a focused set, or run the full challenge.",
       resultsTitle: "Full Challenge complete"
     },
     foundation: {
       label: "Foundations",
       title: "Read the strip, name the rhythm",
-      intro: "Eight core rhythm strips, one at a time. Run the same five questions on every strip before you answer — that habit is the whole skill.",
+      intro: "24 strips: three different examples of each of the eight core rhythms, shuffled so the same rhythm never appears twice in a row. Run the same five questions on every strip before you answer — that habit is the whole skill.",
       resultsTitle: "Foundations complete"
     },
     supra: {
       label: "Supraventricular & P Waves",
       title: "Supraventricular & P-wave traps",
-      intro: "Nine strips where the P wave is the diagnosis: wandering pacemaker, MAT, PACs, focal atrial tachycardia, AVNRT, 2:1 flutter and friends.",
+      intro: "27 strips — three examples each of nine rhythms where the P wave is the diagnosis: wandering pacemaker, MAT, PACs, focal atrial tachycardia, AVNRT, 2:1 flutter and friends.",
       resultsTitle: "Supraventricular set complete"
     },
     advanced: {
       label: "Blocks, Wide & Lethal",
       title: "Blocks, wide complexes & lethal rhythms",
-      intro: "Ten strips: dropped beats, complete heart block, pre-excitation, bundle branch block, paced and ventricular rhythms — through torsades and VF.",
+      intro: "30 strips — three examples each of ten rhythms: dropped beats, complete heart block, pre-excitation, bundle branch block, paced and ventricular rhythms, through torsades and VF.",
       resultsTitle: "Blocks, wide & lethal complete"
     },
     twelve: {
       label: "12-Lead Traps",
       title: "12-lead traps",
-      intro: "Four full ECGs: inferior and posterior occlusion patterns, reversed arm leads, and artifact pretending to be an arrhythmia.",
+      intro: "12 full ECGs — three examples each of inferior and posterior occlusion patterns, reversed arm leads, and artifact pretending to be an arrhythmia.",
       resultsTitle: "12-lead traps complete"
     }
   };
@@ -1238,7 +2114,7 @@
   var stripHost=$("stripHost"), optionsEl=$("options"), qNum=$("qNum"),
       dotsEl=$("dots"), scorePill=$("scorePill"), feedback=$("feedback"),
       waiting=$("waitingMsg"), verdict=$("verdict"), verdictBadge=$("verdictBadge"),
-      verdictTitle=$("verdictTitle"), takeawayEl=$("takeaway"),
+      verdictTitle=$("verdictTitle"), takeawayEl=$("takeaway"), variantNote=$("variantNote"),
       breakdownEl=$("breakdown"), nextBtn=$("nextBtn");
 
   function shuffle(a){
@@ -1278,7 +2154,7 @@
     locked = false;
     qNum.textContent = "Question " + (idx + 1) + " of " + order.length;
     if (rhythm.kind === "twelve"){
-      stripHost.innerHTML = twelveLeadSVG(rhythm.pattern);
+      stripHost.innerHTML = twelveLeadSVG(rhythm);
       stripHost.setAttribute("aria-label", "Synthetic 12-lead EKG. Compare the limb and precordial leads, then identify the pattern from the choices below.");
       $("metaLeft").textContent = "12-lead ECG";
       $("metaRight").textContent = "compare contiguous leads";
@@ -1296,6 +2172,7 @@
     }
     $("metaMiddle").textContent = "25 mm/s · 10 mm/mV";
     feedback.hidden = true;
+    variantNote.hidden = true;
     waiting.hidden = false;
     renderDots(); renderScore();
 
@@ -1325,7 +2202,7 @@
     if (locked) return;
     locked = true;
     var rhythm = order[idx];
-    var correct = choice.id === rhythm.id;
+    var correct = choice.id === rhythm.baseId;
     answered++;
     if (correct) score++;
     results.push({ rhythm:rhythm, correct:correct, picked:choice });
@@ -1333,7 +2210,7 @@
     Array.prototype.forEach.call(optionsEl.children, function(b){
       b.disabled = true;
       var mark = b.querySelector(".mark");
-      if (b.dataset.id === rhythm.id){ b.classList.add("correct"); mark.textContent = "✓"; }
+      if (b.dataset.id === rhythm.baseId){ b.classList.add("correct"); mark.textContent = "✓"; }
       else if (b === btn){ b.classList.add("incorrect"); mark.textContent = "✕"; }
       else b.classList.add("dim");
     });
@@ -1343,6 +2220,8 @@
     verdictTitle.textContent = correct
       ? "Correct — " + rhythm.name
       : "Not quite — it’s " + rhythm.name;
+    variantNote.textContent = "Example " + (rhythm.variantIndex + 1) + " of 3 · " + rhythm.variantLabel;
+    variantNote.hidden = false;
     takeawayEl.textContent = rhythm.takeaway;
     breakdownEl.innerHTML = FIVE_LABELS.map(function(pair){
       return '<li><span class="k">' + pair[1] + '</span><span>' + rhythm.five[pair[0]] + '</span></li>';
@@ -1379,7 +2258,7 @@
     if (score === order.length){
       msg = currentSet === "challenge"
         ? "Perfect run on the full challenge. Now say the five answers out loud, in order, before you look at the choices — that is the version that transfers to a real monitor."
-        : "Perfect run. The Full Challenge mixes all 31 questions together — that is the real test.";
+        : "Perfect run. The Full Challenge draws 30 rhythms with a random example of each — that is the real test.";
     } else if (ratio >= 0.75){
       msg = "Strong reading. Re-run the set and slow down on the misses below — name which of the five questions, or which lead comparison, would have caught each one.";
     } else if (ratio >= 0.5){
@@ -1391,10 +2270,10 @@
     $("againBtn").textContent = "↻ Run it again, reshuffled";
     $("switchBtn").textContent = currentSet === "challenge"
       ? "Start with foundations"
-      : "Take the full 25-question challenge";
+      : "Take the full 30-question challenge";
     $("reviewList").innerHTML = results.map(function(r){
       return '<li><span class="rmark ' + (r.correct ? "r" : "w") + '">' + (r.correct ? "✓" : "✕") + '</span>' +
-             '<span>' + r.rhythm.name + '</span>' +
+             '<span>' + r.rhythm.name + ' <span class="variant">· example ' + (r.rhythm.variantIndex + 1) + ' of 3 — ' + r.rhythm.variantLabel + '</span></span>' +
              (r.correct ? "" : '<span class="note">you picked ' + r.picked.name + '</span>') +
              '</li>';
     }).join("");
@@ -1403,13 +2282,40 @@
     window.scrollTo({ top:0, behavior:"smooth" });
   }
 
+  function questionsFor(baseId){
+    return QUESTIONS.filter(function(q){ return q.baseId === baseId; });
+  }
+  function buildOrder(){
+    if (currentSet === "challenge"){
+      // 30 of the 31 rhythms, one of its 3 examples picked at random.
+      var picked = shuffle(RHYTHMS).slice(0, 30).map(function(base){
+        var options = questionsFor(base.id);
+        return options[Math.floor(Math.random() * options.length)];
+      });
+      return shuffle(picked);
+    }
+    // Focused sets: all 3 examples of every rhythm, dealt in rounds so
+    // the same rhythm never appears twice in a row.
+    var bases = RHYTHMS.filter(function(r){ return r.set === currentSet; });
+    var queues = {};
+    bases.forEach(function(base){ queues[base.id] = shuffle(questionsFor(base.id)); });
+    var out = [], round, roundQuestions;
+    for (round = 0; round < 3; round++){
+      roundQuestions = shuffle(bases).map(function(base){ return queues[base.id][round]; });
+      if (out.length && roundQuestions.length > 1 &&
+          out[out.length - 1].baseId === roundQuestions[0].baseId){
+        var tmp = roundQuestions[0];
+        roundQuestions[0] = roundQuestions[1];
+        roundQuestions[1] = tmp;
+      }
+      out = out.concat(roundQuestions);
+    }
+    return out;
+  }
+
   function restart(setName){
     if (setName) currentSet = setName;
-    var pool = currentSet === "challenge"
-      ? RHYTHMS.slice()
-      : RHYTHMS.filter(function(r){ return r.set === currentSet; });
-    order = shuffle(pool);
-    if (currentSet === "challenge") order = order.slice(0, 25);
+    order = buildOrder();
     idx = 0; score = 0; answered = 0; results = [];
     startTime = Date.now(); elapsedMs = 0;
     $("resultsView").hidden = true;
@@ -1426,9 +2332,11 @@
       ["twelve", "12-lead traps"]
     ];
     $("libraryList").innerHTML = groups.map(function(pair){
-      var names = RHYTHMS.filter(function(r){ return r.set === pair[0]; })
-        .map(function(r){ return "<li>" + r.name + "</li>"; }).join("");
-      return "<h3>" + pair[1] + "</h3><ul class=\"chips\">" + names + "</ul>";
+      var rhythms = RHYTHMS.filter(function(r){ return r.set === pair[0]; });
+      var names = rhythms
+        .map(function(r){ return "<li>" + r.name + " · 3 examples</li>"; }).join("");
+      return "<h3>" + pair[1] + " — " + rhythms.length + " rhythms · " +
+             (rhythms.length * 3) + " examples</h3><ul class=\"chips\">" + names + "</ul>";
     }).join("");
   }
 
@@ -1460,7 +2368,7 @@
     if (misses.length){
       lines.push("Missed:");
       misses.forEach(function(r){
-        lines.push("- " + r.rhythm.name + " (picked " + r.picked.name + ")");
+        lines.push("- " + r.rhythm.name + " (example " + (r.rhythm.variantIndex + 1) + " of 3: " + r.rhythm.variantLabel + "; picked " + r.picked.name + ")");
       });
     } else {
       lines.push("No misses.");
@@ -1516,16 +2424,16 @@
     if (!q) return;
     input.value = "";
     addMsg(q, true);
-    var pending = addMsg("Thinking…", false);
+    var pending = addMsg("Thinking\u2026", false);
     askBtn.disabled = true;
     var title = (document.getElementById("verdictTitle") || {}).textContent || "";
-    var rhythm = title.replace(/^(Correct|Not quite)\s*—\s*(it’s\s*)?/, "").trim();
+    var rhythm = title.replace(/^(Correct|Not quite)\s*\u2014\s*(it\u2019s\s*)?/, "").trim();
     fetch("https://ekg-tutor-api.vercel.app/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question: q, rhythm: rhythm })
     }).then(function(r){ return r.json(); })
-      .then(function(data){ pending.textContent = data.answer || data.error || "No answer — try again."; })
+      .then(function(data){ pending.textContent = data.answer || data.error || "No answer \u2014 try again."; })
       .catch(function(){ pending.textContent = "Could not reach the tutor. Check your connection and try again."; })
       .then(function(){ askBtn.disabled = false; input.focus(); });
   }
